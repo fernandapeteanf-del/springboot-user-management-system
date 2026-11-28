@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head th:replace="~{layout/base :: head('Cupons de Desconto')}"></head>
 <body>
     <nav th:replace="~{layout/base :: navbar}"></nav>
@@ -12,7 +12,7 @@
                     <h1 class="page-title"><i class="bi bi-ticket-perforated text-success me-2"></i>Cupons de Desconto (Entidade Periférica)</h1>
                     <p class="page-subtitle">Gestão de campanhas promocionais integradas com as plataformas e pedidos.</p>
                 </div>
-                <div>
+                <div sec:authorize="hasRole('ADMIN')">
                     <a th:href="@{/cupons/novo}" class="btn btn-primary-custom">
                         <i class="bi bi-plus-circle me-1"></i> Novo Cupom
                     </a>
@@ -32,7 +32,7 @@
                                 <th>Valor Mínimo</th>
                                 <th>Validade</th>
                                 <th>Status</th>
-                                <th>Ações</th>
+                                <th sec:authorize="hasRole('ADMIN')">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -51,7 +51,7 @@
                                           th:classappend="${c.ativo ? 'active' : 'cancelado'}"
                                           th:text="${c.ativo ? 'Ativo' : 'Inativo'}">Ativo</span>
                                 </td>
-                                <td>
+                                <td sec:authorize="hasRole('ADMIN')">
                                     <div class="btn-group btn-group-sm">
                                         <a th:href="@{'/cupons/editar/' + ${c.id}}" class="btn btn-outline-secondary" title="Editar">
                                             <i class="bi bi-pencil"></i>

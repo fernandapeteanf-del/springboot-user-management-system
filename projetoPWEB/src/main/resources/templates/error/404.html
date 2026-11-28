@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
+<head th:replace="~{layout/base :: head('Página Não Encontrada (404)')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <main class="main-content d-flex align-items-center">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="error-card text-center p-4 p-md-5">
+                        <div class="error-icon-circle error-404 mx-auto mb-4">
+                            <i class="bi bi-compass"></i>
+                        </div>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 mb-3 fs-6">
+                            HTTP 404 • PÁGINA NÃO ENCONTRADA
+                        </span>
+                        <h1 class="h3 fw-bold text-dark mb-2">O endereço solicitado não foi localizado</h1>
+                        <p class="text-muted mb-4">
+                            A página que você tentou acessar não existe, foi movida ou o endereço digitado está incorreto.
+                        </p>
+                        <div th:if="${requestUri}" class="small font-monospace text-muted bg-light rounded p-2 mb-4" th:text="${requestUri}">/rota</div>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a th:href="@{/dashboard}" class="btn btn-primary-custom" sec:authorize="isAuthenticated()">
+                                <i class="bi bi-house-door me-1"></i> Voltar ao Dashboard
+                            </a>
+                            <a th:href="@{/login}" class="btn btn-primary-custom" sec:authorize="isAnonymous()">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Ir para Login
+                            </a>
+                            <button type="button" onclick="history.back()" class="btn btn-secondary-custom">
+                                <i class="bi bi-arrow-left me-1"></i> Voltar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

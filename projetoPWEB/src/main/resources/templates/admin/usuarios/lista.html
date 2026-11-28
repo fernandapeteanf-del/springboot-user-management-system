@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
+<head th:replace="~{layout/base :: head('Gestão de Usuários')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-people-fill text-danger me-2"></i>Gestão de Usuários e Perfis</h1>
+                    <p class="page-subtitle">Área exclusiva do administrador para gerenciar contas, perfis de acesso (ADMIN / USER) e status.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/dashboard}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Dashboard Admin
+                    </a>
+                    <a th:href="@{/admin/usuarios/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-person-plus-fill me-1"></i> Novo Usuário
+                    </a>
+                </div>
+            </div>
+
+            <!-- Resumo de Perfis -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon indigo"><i class="bi bi-people"></i></div>
+                        <div class="stat-value" th:text="${#lists.size(usuarios)}">0</div>
+                        <div class="stat-label">Total de Contas</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon red"><i class="bi bi-shield-lock"></i></div>
+                        <div class="stat-value" th:text="${totalAdmins}">0</div>
+                        <div class="stat-label">Administradores Ativos</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-person-check"></i></div>
+                        <div class="stat-value" th:text="${totalUsers}">0</div>
+                        <div class="stat-label">Usuários Comuns Ativos</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Nome Completo</th>
+                                <th>Login (Username)</th>
+                                <th>E-mail</th>
+                                <th>Perfil</th>
+                                <th>Status</th>
+                                <th>Criado em</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td class="fw-bold" th:text="'#' + ${u.id}">#1</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="user-avatar user-avatar-sm"
+                                              th:classappend="${u.perfil.name() == 'ADMIN' ? 'avatar-admin' : 'avatar-user'}"
+                                              th:text="${u.inicial}">A</span>
+                                        <span class="fw-semibold" th:text="${u.nomeCompleto}">Nome</span>
+                                    </div>
+                                </td>
+                                <td class="font-monospace" th:text="${u.username}">admin</td>
+                                <td th:text="${u.email}">admin@foodtech.local</td>
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${u.perfil.name() == 'ADMIN' ? 'bg-danger' : 'bg-primary'}"
+                                          th:text="${u.perfil.name()} + ' — ' + ${u.perfil.descricao}">ADMIN</span>
+                                </td>
+                                <td>
+                                    <span class="badge-status"
+                                          th:classappend="${u.ativo ? 'active' : 'cancelado'}"
+                                          th:text="${u.ativo ? 'Ativo' : 'Inativo'}">Ativo</span>
+                                </td>
+                                <td class="small text-muted"
+                                    th:text="${u.dataCriacao != null ? #temporals.format(u.dataCriacao, 'dd/MM/yyyy HH:mm') : '-'}">Data</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <a th:href="@{'/admin/usuarios/editar/' + ${u.id}}"
+                                           class="btn btn-sm btn-outline-secondary" title="Editar usuário">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form th:action="@{'/admin/usuarios/' + ${u.id} + '/status'}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm"
+                                                    th:classappend="${u.ativo ? 'btn-outline-warning' : 'btn-outline-success'}"
+                                                    th:title="${u.ativo ? 'Desativar conta' : 'Reativar conta'}"
+                                                    th:disabled="${u.username == #authentication.name}">
+                                                <i class="bi" th:classappend="${u.ativo ? 'bi-pause-circle' : 'bi-play-circle'}"></i>
+                                            </button>
+                                        </form>
+                                        <form th:action="@{'/admin/usuarios/' + ${u.id} + '/excluir'}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Excluir usuário"
+                                                    data-confirm="Deseja realmente excluir esta conta de usuário?"
+                                                    th:disabled="${u.username == #authentication.name}">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(usuarios)}">
+                                <td colspan="8" class="text-center text-muted py-4">Nenhum usuário cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

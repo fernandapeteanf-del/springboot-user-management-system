@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
+<head th:replace="~{layout/base :: head('Dashboard Administrativo')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-3 px-lg-4">
+
+            <!-- Banner Administrativo -->
+            <div class="hero-banner hero-admin mb-4">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                    <div>
+                        <span class="badge bg-warning text-dark mb-2">
+                            <i class="bi bi-shield-lock-fill me-1"></i> PERFIL ADMINISTRADOR (ROLE_ADMIN)
+                        </span>
+                        <h1 class="h3 fw-bold text-white mb-1">
+                            Olá, <span th:text="${usuarioLogado != null ? usuarioLogado.nomeCompleto : #authentication.name}">Administrador</span>
+                        </h1>
+                        <p class="text-white-50 mb-0 small">
+                            Controle administrativo completo do ecossistema Foodtech: gestão de usuários, plataformas, financeiro, estoque, cupons e operações.
+                        </p>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/admin/usuarios/novo}" class="btn btn-warning fw-semibold">
+                            <i class="bi bi-person-plus-fill me-1"></i> Novo Usuário
+                        </a>
+                        <a th:href="@{/pedidos/novo}" class="btn btn-primary-custom">
+                            <i class="bi bi-plus-circle me-1"></i> Novo Pedido
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards de Métricas Principais -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon orange"><i class="bi bi-building"></i></div>
+                        <div class="stat-value" th:text="${totalFoodtechs}">0</div>
+                        <div class="stat-label">Foodtechs Cadastradas</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-shop"></i></div>
+                        <div class="stat-value" th:text="${totalEmpresas}">0</div>
+                        <div class="stat-label">Empresas Parceiras</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon green"><i class="bi bi-people"></i></div>
+                        <div class="stat-value" th:text="${totalClientes}">0</div>
+                        <div class="stat-label">Clientes Ativos</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon purple"><i class="bi bi-receipt"></i></div>
+                        <div class="stat-value" th:text="${totalPedidos}">0</div>
+                        <div class="stat-label">Pedidos Processados</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon indigo"><i class="bi bi-box-seam"></i></div>
+                        <div class="stat-value" th:text="${totalProdutos}">0</div>
+                        <div class="stat-label">Produtos no Cardápio</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon amber"><i class="bi bi-ticket-perforated"></i></div>
+                        <div class="stat-value" th:text="${totalCupons}">0</div>
+                        <div class="stat-label">Cupons de Desconto</div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card border-danger-subtle">
+                        <div class="stat-icon red"><i class="bi bi-shield-check"></i></div>
+                        <div class="stat-value" th:text="${totalUsuarios}">0</div>
+                        <div class="stat-label">
+                            Usuários (<span th:text="${totalAdmins}">1</span> ADMIN / <span th:text="${totalUsersComuns}">2</span> USER)
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon blue"><i class="bi bi-headset"></i></div>
+                        <div class="stat-value" th:text="${totalAtendimentos}">0</div>
+                        <div class="stat-label">Atendimentos &amp; NPS</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel de Gestão Administrativa -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0 text-secondary">Módulos Administrativos &amp; Operacionais</h2>
+                <a th:href="@{/admin/usuarios}" class="btn btn-sm btn-outline-danger fw-semibold">
+                    <i class="bi bi-people-fill me-1"></i> Gerenciar Usuários
+                </a>
+            </div>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/admin/usuarios}" class="module-card border-danger-subtle">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-people-fill text-danger me-2"></i>Usuários &amp; Perfis</h5>
+                            <p class="text-muted small mb-0">Controle de contas, senhas BCrypt e permissões ADMIN/USER.</p>
+                        </div>
+                        <span class="text-danger mt-3 small fw-bold">Gerenciar acessos &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/foodtechs}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-building text-warning me-2"></i>Foodtechs</h5>
+                            <p class="text-muted small mb-0">Plataformas núcleo, investimentos e modelos de negócio.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Acessar módulo &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/empresas}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-shop text-primary me-2"></i>Empresas</h5>
+                            <p class="text-muted small mb-0">Restaurantes e estabelecimentos parceiros.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Acessar módulo &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/financeiro}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-graph-up-arrow text-success me-2"></i>Financeiro</h5>
+                            <p class="text-muted small mb-0">Demonstrativos mensais, receitas, CAC e LTV.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Acessar módulo &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/produtos}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-box-seam text-danger me-2"></i>Produtos</h5>
+                            <p class="text-muted small mb-0">Cardápios, preços, margens e controle de ofertas.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Gerenciar catálogo &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/cupons}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-ticket-perforated text-success me-2"></i>Cupons</h5>
+                            <p class="text-muted small mb-0">Campanhas promocionais integradas aos pedidos.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Gerenciar cupons &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/logistica}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-geo-alt text-info me-2"></i>Logística</h5>
+                            <p class="text-muted small mb-0">Operações de entrega, modais e SLA médio.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Ver operações &rarr;</span>
+                    </a>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <a th:href="@{/pagamentos}" class="module-card">
+                        <div>
+                            <h5 class="fw-bold"><i class="bi bi-credit-card text-secondary me-2"></i>Pagamentos</h5>
+                            <p class="text-muted small mb-0">Transações PIX, cartões, aprovações e reembolsos.</p>
+                        </div>
+                        <span class="text-primary mt-3 small fw-bold">Ver transações &rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tabelas: Últimos Pedidos e Usuários do Sistema -->
+            <div class="row g-4">
+                <div class="col-xl-7">
+                    <div class="table-card p-3 p-md-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>Últimos Pedidos</h5>
+                            <a th:href="@{/pedidos}" class="btn btn-sm btn-outline-primary">Ver Todos</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>#ID</th>
+                                        <th>Cliente</th>
+                                        <th>Foodtech</th>
+                                        <th>Status</th>
+                                        <th>Total</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="pedido : ${ultimosPedidos}">
+                                        <td class="fw-bold" th:text="'#' + ${pedido.id}">#1</td>
+                                        <td th:text="${pedido.cliente != null ? pedido.cliente.nome : 'N/A'}">Cliente</td>
+                                        <td th:text="${pedido.foodtech != null ? pedido.foodtech.nome : 'N/A'}">Foodtech</td>
+                                        <td>
+                                            <span class="badge-status"
+                                                  th:classappend="${pedido.statusPedido == 'Entregue' ? 'entregue' : (pedido.statusPedido == 'Cancelado' ? 'cancelado' : 'pendente')}"
+                                                  th:text="${pedido.statusPedido}">Status</span>
+                                        </td>
+                                        <td class="fw-bold text-success" th:text="'R$ ' + ${pedido.total}">R$ 0,00</td>
+                                        <td>
+                                            <a th:href="@{'/pedidos/' + ${pedido.id}}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(ultimosPedidos)}">
+                                        <td colspan="6" class="text-center text-muted py-4">Nenhum pedido registrado.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-5">
+                    <div class="table-card p-3 p-md-4 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock me-2 text-danger"></i>Usuários Cadastrados</h5>
+                            <a th:href="@{/admin/usuarios}" class="btn btn-sm btn-outline-danger">Gerenciar</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Usuário</th>
+                                        <th>Perfil</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="u : ${usuarios}">
+                                        <td>
+                                            <div class="fw-semibold" th:text="${u.nomeCompleto}">Nome</div>
+                                            <div class="small text-muted font-monospace" th:text="'@' + ${u.username}">@user</div>
+                                        </td>
+                                        <td>
+                                            <span class="badge"
+                                                  th:classappend="${u.perfil.name() == 'ADMIN' ? 'bg-danger' : 'bg-primary'}"
+                                                  th:text="${u.perfil.name()}">USER</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge-status"
+                                                  th:classappend="${u.ativo ? 'active' : 'cancelado'}"
+                                                  th:text="${u.ativo ? 'Ativo' : 'Inativo'}">Ativo</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

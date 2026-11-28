@@ -126,6 +126,7 @@ body {
 .stat-icon.purple { background-color: #f3e8ff; color: #9333ea; }
 .stat-icon.indigo { background-color: #e0e7ff; color: #4f46e5; }
 .stat-icon.amber { background-color: #fef3c7; color: #d97706; }
+.stat-icon.red { background-color: #fee2e2; color: #dc2626; }
 
 .stat-card .stat-value {
     font-size: 1.75rem;
@@ -319,4 +320,187 @@ body {
     font-size: 0.875rem;
     border-top: 1px solid #1e293b;
     margin-top: auto;
+}
+
+/* ===================================================================
+   AUTENTICAÇÃO, IDENTIFICAÇÃO DO USUÁRIO, DASHBOARDS E ERROS
+   =================================================================== */
+
+.login-page-body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-shell {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.login-brand-panel {
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 65%, #7c2d12 100%);
+}
+
+.login-logo-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background-color: rgba(234, 88, 12, 0.2);
+    border: 1px solid rgba(251, 146, 60, 0.45);
+    color: #fb923c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.demo-credentials-box {
+    background-color: #f8fafc;
+    border: 1px dashed #cbd5e1;
+}
+
+/* Navbar User Identification */
+.user-menu-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 0.35rem 0.7rem;
+    color: #f8fafc;
+    transition: background-color 0.2s ease;
+}
+
+.user-menu-btn:hover,
+.user-menu-btn:focus {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.user-avatar-sm {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+}
+
+.user-avatar-lg {
+    width: 72px;
+    height: 72px;
+    font-size: 1.75rem;
+}
+
+.avatar-admin {
+    background: linear-gradient(135deg, #dc2626, #ea580c);
+}
+
+.avatar-user {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+}
+
+.role-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.4px;
+    padding: 0.2rem 0.45rem;
+}
+
+.role-badge-admin {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+.role-badge-user {
+    background-color: #0284c7;
+    color: #ffffff;
+}
+
+/* Hero Banners */
+.hero-banner {
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    box-shadow: var(--card-shadow-hover);
+}
+
+.hero-admin {
+    background: linear-gradient(125deg, #0f172a 0%, #1e293b 65%, #9a3412 100%);
+}
+
+.hero-user {
+    background: linear-gradient(125deg, #0369a1 0%, #0284c7 55%, #059669 100%);
+}
+
+/* Error Pages (403, 404, 500) */
+.error-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow-hover);
+}
+
+.error-icon-circle {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+}
+
+.error-403 {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.error-404 {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+/* Responsividade aprimorada para tablets e smartphones */
+@media (max-width: 991.98px) {
+    .hero-banner {
+        padding: 1.35rem 1.25rem;
+    }
+    .form-card {
+        padding: 1.35rem;
+    }
+    .page-title {
+        font-size: 1.45rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .main-content {
+        padding-top: 1rem;
+        padding-bottom: 2rem;
+    }
+    .stat-card {
+        padding: 1rem;
+    }
+    .stat-card .stat-value {
+        font-size: 1.4rem;
+    }
+    .stat-card .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+    .table-custom thead th,
+    .table-custom tbody td {
+        padding: 0.65rem 0.65rem;
+        font-size: 0.85rem;
+    }
 }

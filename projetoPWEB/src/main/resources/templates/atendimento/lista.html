@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head th:replace="~{layout/base :: head('Atendimentos & NPS')}"></head>
 <body>
     <nav th:replace="~{layout/base :: navbar}"></nav>
@@ -61,7 +61,7 @@
                                         <a th:href="@{'/atendimentos/editar/' + ${at.id}}" class="btn btn-outline-secondary" title="Editar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <a th:href="@{'/atendimentos/excluir/' + ${at.id}}" class="btn btn-outline-danger" title="Excluir"
+                                        <a sec:authorize="hasRole('ADMIN')" th:href="@{'/atendimentos/excluir/' + ${at.id}}" class="btn btn-outline-danger" title="Excluir"
                                            data-confirm="Deseja excluir este atendimento?">
                                             <i class="bi bi-trash"></i>
                                         </a>

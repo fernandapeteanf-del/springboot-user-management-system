@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,29 +10,36 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Custom CSS com Paleta Color Hunt -->
+    <!-- Custom CSS -->
     <link th:href="@{/css/custom.css}" rel="stylesheet">
 </head>
 <body>
 
-    <!-- Navbar Principal -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom" th:fragment="navbar">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand" th:href="@{/}">
+    <!-- Navbar Principal Integrada ao Spring Security -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top" th:fragment="navbar">
+        <div class="container-fluid px-3 px-lg-4">
+            <a class="navbar-brand" th:href="@{/dashboard}">
                 <i class="bi bi-egg-fried text-warning fs-4"></i>
                 <span>Foodtech PWEB</span>
-                <span class="badge-brand">Full Stack</span>
+                <span class="badge-brand d-none d-sm-inline">Full Stack</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent"
+                    aria-controls="navContent" aria-expanded="false" aria-label="Alternar navegação">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0" sec:authorize="isAuthenticated()">
+                    <!-- Dashboard dinâmico por perfil -->
                     <li class="nav-item">
-                        <a class="nav-link" th:href="@{/}"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+                        <a class="nav-link" th:href="@{/dashboard}"
+                           th:classappend="${currentPath != null and (currentPath.contains('/dashboard'))} ? 'active'">
+                            <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                        </a>
                     </li>
-                    <!-- Dropdown Núcleo -->
-                    <li class="nav-item dropdown">
+
+                    <!-- Menu Exclusivo ADMIN: Cadastros Base -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-diagram-3 me-1"></i> Cadastros Base
                         </a>
@@ -38,27 +47,40 @@
                             <li><a class="dropdown-item" th:href="@{/foodtechs}"><i class="bi bi-building me-2"></i>Foodtechs</a></li>
                             <li><a class="dropdown-item" th:href="@{/empresas}"><i class="bi bi-shop me-2"></i>Empresas (Restaurantes)</a></li>
                             <li><a class="dropdown-item" th:href="@{/clientes}"><i class="bi bi-people me-2"></i>Clientes</a></li>
-                            <li><a class="dropdown-item" th:href="@{/produtos}"><i class="bi bi-box-seam me-2"></i>Produtos & Cardápio</a></li>
+                            <li><a class="dropdown-item" th:href="@{/produtos}"><i class="bi bi-box-seam me-2"></i>Produtos &amp; Cardápio</a></li>
                             <li><a class="dropdown-item" th:href="@{/estoques}"><i class="bi bi-archive me-2"></i>Estoque</a></li>
                         </ul>
                     </li>
-                    <!-- Dropdown Vendas & Pedidos -->
+
+                    <!-- Atalho direto ao Cardápio para perfil USER -->
+                    <li class="nav-item" sec:authorize="hasRole('USER') and !hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/produtos}"
+                           th:classappend="${currentPath != null and currentPath.startsWith('/produtos')} ? 'active'">
+                            <i class="bi bi-box-seam me-1"></i> Cardápio
+                        </a>
+                    </li>
+
+                    <!-- Menu Operacional: Pedidos & Cupons (ADMIN e USER) -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-cart3 me-1"></i> Pedidos & Vendas
+                            <i class="bi bi-cart3 me-1"></i> Pedidos &amp; Vendas
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
                             <li><a class="dropdown-item" th:href="@{/pedidos}"><i class="bi bi-receipt me-2"></i>Pedidos</a></li>
                             <li><a class="dropdown-item" th:href="@{/itens-pedido}"><i class="bi bi-list-check me-2"></i>Itens de Pedido</a></li>
                             <li><a class="dropdown-item" th:href="@{/historico-status}"><i class="bi bi-clock-history me-2"></i>Histórico de Status</a></li>
                             <li><hr class="dropdown-divider bg-secondary"></li>
-                            <li><a class="dropdown-item" th:href="@{/cupons}"><i class="bi bi-ticket-perforated me-2 text-warning"></i>Cupons de Desconto (Periférica)</a></li>
+                            <li><a class="dropdown-item" th:href="@{/cupons}"><i class="bi bi-ticket-perforated me-2 text-warning"></i>Cupons de Desconto</a></li>
+                            <li sec:authorize="hasRole('USER') and !hasRole('ADMIN')">
+                                <a class="dropdown-item" th:href="@{/entregas}"><i class="bi bi-truck me-2"></i>Acompanhar Entregas</a>
+                            </li>
                         </ul>
                     </li>
-                    <!-- Dropdown Financeiro & Operações -->
-                    <li class="nav-item dropdown">
+
+                    <!-- Menu Exclusivo ADMIN: Financeiro & Entrega -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-cash-coin me-1"></i> Financeiro & Entrega
+                            <i class="bi bi-cash-coin me-1"></i> Financeiro &amp; Entrega
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
                             <li><a class="dropdown-item" th:href="@{/pagamentos}"><i class="bi bi-credit-card me-2"></i>Pagamentos</a></li>
@@ -68,22 +90,95 @@
                             <li><a class="dropdown-item" th:href="@{/financeiro}"><i class="bi bi-graph-up-arrow me-2"></i>Demonstrativos Mensais</a></li>
                         </ul>
                     </li>
-                    <!-- Dropdown Clientes & Relacionamento -->
+
+                    <!-- Menu Relacionamento (itens ajustados por perfil) -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-chat-heart me-1"></i> Relacionamento
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
-                            <li><a class="dropdown-item" th:href="@{/planos-assinatura}"><i class="bi bi-card-checklist me-2"></i>Planos de Assinatura</a></li>
-                            <li><a class="dropdown-item" th:href="@{/assinaturas}"><i class="bi bi-star me-2"></i>Assinaturas Contratadas</a></li>
-                            <li><a class="dropdown-item" th:href="@{/atendimentos}"><i class="bi bi-headset me-2"></i>Atendimentos & NPS</a></li>
-                            <li><a class="dropdown-item" th:href="@{/avaliacoes}"><i class="bi bi-chat-quote me-2"></i>Avaliações de Clientes</a></li>
+                            <li sec:authorize="hasRole('ADMIN')">
+                                <a class="dropdown-item" th:href="@{/planos-assinatura}"><i class="bi bi-card-checklist me-2"></i>Planos de Assinatura</a>
+                            </li>
+                            <li><a class="dropdown-item" th:href="@{/assinaturas}"><i class="bi bi-star me-2"></i>Assinaturas</a></li>
+                            <li><a class="dropdown-item" th:href="@{/atendimentos}"><i class="bi bi-headset me-2"></i>Atendimentos &amp; NPS</a></li>
+                            <li><a class="dropdown-item" th:href="@{/avaliacoes}"><i class="bi bi-chat-quote me-2"></i>Avaliações</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Menu Exclusivo ADMIN: Administração & Segurança -->
+                    <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-shield-lock me-1"></i> Administração
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark-custom">
+                            <li><a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-grid-1x2 me-2"></i>Painel Administrativo</a></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/usuarios}"><i class="bi bi-people-fill me-2 text-warning"></i>Gestão de Usuários</a></li>
+                            <li><a class="dropdown-item" th:href="@{/user/dashboard}"><i class="bi bi-eye me-2"></i>Pré-visualizar Visão USER</a></li>
+                            <li><hr class="dropdown-divider bg-secondary"></li>
+                            <li><a class="dropdown-item" th:href="@{/h2-console}" target="_blank"><i class="bi bi-database me-2"></i>Console Banco H2</a></li>
                         </ul>
                     </li>
                 </ul>
-                <div class="d-flex align-items-center gap-2">
-                    <a th:href="@{/h2-console}" target="_blank" class="btn btn-sm btn-outline-warning">
-                        <i class="bi bi-database me-1"></i> H2 Console
+
+                <!-- Identificação Visual do Usuário Autenticado e Logout -->
+                <div class="d-flex align-items-center gap-2 ms-lg-3 mt-2 mt-lg-0" sec:authorize="isAuthenticated()">
+                    <div class="dropdown w-100 w-lg-auto">
+                        <button class="btn user-menu-btn dropdown-toggle d-flex align-items-center gap-2 w-100 justify-content-between"
+                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="user-avatar"
+                                  th:classappend="${isAdmin} ? 'avatar-admin' : 'avatar-user'"
+                                  th:text="${usuarioLogado != null ? usuarioLogado.inicial : 'U'}">A</span>
+                            <span class="text-start lh-sm me-1">
+                                <span class="d-block text-white fw-semibold small"
+                                      th:text="${usuarioLogado != null ? usuarioLogado.nomeCompleto : #authentication.name}">Usuário</span>
+                                <span class="d-flex align-items-center gap-1">
+                                    <span class="badge role-badge"
+                                          th:classappend="${isAdmin} ? 'role-badge-admin' : 'role-badge-user'"
+                                          th:text="${isAdmin ? 'ADMIN' : 'USER'}">USER</span>
+                                    <span class="text-secondary" style="font-size: 0.72rem;"
+                                          th:text="'@' + ${#authentication.name}">@usuario</span>
+                                </span>
+                            </span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark-custom">
+                            <li class="px-3 py-2 border-bottom border-secondary">
+                                <div class="small text-white fw-semibold"
+                                     th:text="${usuarioLogado != null ? usuarioLogado.nomeCompleto : #authentication.name}">Usuário</div>
+                                <div class="text-secondary" style="font-size: 0.78rem;"
+                                     th:text="${usuarioLogado != null ? usuarioLogado.email : ''}">email@foodtech.local</div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/perfil}">
+                                    <i class="bi bi-person-circle me-2"></i>Meu Perfil e Senha
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{/dashboard}">
+                                    <i class="bi bi-speedometer2 me-2"></i>Meu Dashboard
+                                </a>
+                            </li>
+                            <li sec:authorize="hasRole('ADMIN')">
+                                <a class="dropdown-item" th:href="@{/admin/usuarios}">
+                                    <i class="bi bi-people-fill me-2"></i>Gerenciar Usuários
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider bg-secondary"></li>
+                            <li class="px-2 pb-1">
+                                <form th:action="@{/logout}" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item text-danger rounded fw-semibold">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sair do Sistema
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Botão de Login caso não autenticado -->
+                <div class="d-flex align-items-center" sec:authorize="isAnonymous()">
+                    <a th:href="@{/login}" class="btn btn-primary-custom btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Entrar
                     </a>
                 </div>
             </div>
@@ -91,36 +186,37 @@
     </nav>
 
     <!-- Alertas Flash -->
-    <div class="container-fluid px-4 pt-3" th:fragment="alerts">
+    <div class="container-fluid px-3 px-lg-4 pt-3" th:fragment="alerts">
         <div th:if="${sucesso}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-check-circle-fill me-2"></i>
             <span th:text="${sucesso}">Operação realizada com sucesso!</span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
         <div th:if="${erro}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2"></i>
             <span th:text="${erro}">Ocorreu um erro.</span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
         </div>
     </div>
 
     <!-- Conteúdo Principal -->
     <main class="main-content">
-        <div class="container-fluid px-4">
-            <!-- Espaço substituído pela view filha -->
+        <div class="container-fluid px-3 px-lg-4">
         </div>
     </main>
 
     <!-- Footer -->
     <footer class="footer-custom" th:fragment="footer">
-        <div class="container-fluid px-4 text-center">
-            <p class="mb-1"><strong>Projeto Web Development – Implementação Full Stack com Spring Boot</strong></p>
-            <p class="mb-0 text-muted small">Domínio Foodtech Completo • JPA/Hibernate • Thymeleaf • Bootstrap 5 • Banco H2 Integrado</p>
+        <div class="container-fluid px-3 px-lg-4 text-center">
+            <p class="mb-1"><strong>Foodtech PWEB – Sistema Web Integrado com Spring Boot &amp; Spring Security</strong></p>
+            <p class="mb-0 text-secondary small">Arquitetura MVC • Spring Data JPA • Thymeleaf • Bootstrap 5 • Controle de Acesso RBAC (ADMIN / USER)</p>
         </div>
     </footer>
 
     <!-- Bootstrap 5 JS Bundle & Custom Scripts -->
-    <script th:fragment="scripts" src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script th:src="@{/js/main.js}"></script>
+    <th:block th:fragment="scripts">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script th:src="@{/js/main.js}"></script>
+    </th:block>
 </body>
 </html>

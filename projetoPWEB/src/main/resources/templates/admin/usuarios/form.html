@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${usuarioForm.id != null ? 'Editar Usuário' : 'Novo Usuário'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-3 px-lg-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${usuarioForm.id != null ? 'Editar Conta de Usuário' : 'Cadastrar Novo Usuário'}">Usuário</h1>
+                    <p class="page-subtitle">As senhas são armazenadas exclusivamente em formato criptografado (BCrypt).</p>
+                </div>
+                <div>
+                    <a th:href="@{/admin/usuarios}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-card">
+                        <form th:action="@{/admin/usuarios/salvar}" th:object="${usuarioForm}" method="post" novalidate>
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label" for="nomeCompleto">Nome Completo *</label>
+                                    <input type="text" class="form-control" id="nomeCompleto" th:field="*{nomeCompleto}"
+                                           th:classappend="${#fields.hasErrors('nomeCompleto')} ? 'is-invalid'"
+                                           placeholder="Ex: Fernanda Oliveira" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nomeCompleto')}" th:errors="*{nomeCompleto}">Erro</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="username">Nome de Usuário (Login) *</label>
+                                    <input type="text" class="form-control font-monospace" id="username" th:field="*{username}"
+                                           th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
+                                           placeholder="Ex: fernanda.oliveira" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Erro</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="email">E-mail *</label>
+                                    <input type="email" class="form-control" id="email" th:field="*{email}"
+                                           th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                                           placeholder="Ex: fernanda@foodtech.local" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Erro</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="senha">
+                                        <span th:text="${usuarioForm.id != null ? 'Nova Senha (opcional)' : 'Senha Inicial *'}">Senha</span>
+                                    </label>
+                                    <input type="password" class="form-control" id="senha" th:field="*{senha}"
+                                           th:classappend="${#fields.hasErrors('senha')} ? 'is-invalid'"
+                                           th:placeholder="${usuarioForm.id != null ? 'Deixe em branco para manter a atual' : 'Mínimo 6 caracteres'}">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}">Erro</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="perfil">Perfil de Acesso *</label>
+                                    <select class="form-select" id="perfil" th:field="*{perfil}"
+                                            th:classappend="${#fields.hasErrors('perfil')} ? 'is-invalid'" required>
+                                        <option th:each="p : ${perfis}" th:value="${p}"
+                                                th:text="${p.name()} + ' — ' + ${p.descricao}"></option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('perfil')}" th:errors="*{perfil}">Erro</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-check form-switch mt-2">
+                                        <input class="form-check-input" type="checkbox" id="ativo" th:field="*{ativo}">
+                                        <label class="form-check-label fw-semibold" for="ativo">Conta ativa (permite autenticação no sistema)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/admin/usuarios}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Usuário
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="pt-BR">
+<head th:replace="~{layout/base :: head('Acesso Negado (403)')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+
+    <main class="main-content d-flex align-items-center">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-6">
+                    <div class="error-card text-center p-4 p-md-5">
+                        <div class="error-icon-circle error-403 mx-auto mb-4">
+                            <i class="bi bi-shield-x"></i>
+                        </div>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 mb-3 fs-6">
+                            HTTP 403 • ACESSO NEGADO
+                        </span>
+                        <h1 class="h3 fw-bold text-dark mb-2">Você não possui permissão para acessar este recurso</h1>
+                        <p class="text-muted mb-4">
+                            Esta funcionalidade é restrita a administradores do sistema e a restrição é validada diretamente no servidor pelo Spring Security.
+                        </p>
+
+                        <div class="bg-light rounded-3 p-3 mb-4 text-start small" sec:authorize="isAuthenticated()">
+                            <div class="d-flex justify-content-between py-1 border-bottom">
+                                <span class="text-muted">Usuário autenticado:</span>
+                                <strong th:text="${usuarioLogado != null ? usuarioLogado.nomeCompleto + ' (@' + usuarioLogado.username + ')' : #authentication.name}">usuario</strong>
+                            </div>
+                            <div class="d-flex justify-content-between py-1">
+                                <span class="text-muted">Perfil atual:</span>
+                                <span class="badge" th:classappend="${isAdmin} ? 'bg-danger' : 'bg-primary'"
+                                      th:text="${isAdmin ? 'ROLE_ADMIN' : 'ROLE_USER'}">ROLE_USER</span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            <a th:href="@{/dashboard}" class="btn btn-primary-custom" sec:authorize="isAuthenticated()">
+                                <i class="bi bi-speedometer2 me-1"></i> Voltar ao Meu Dashboard
+                            </a>
+                            <a th:href="@{/login}" class="btn btn-primary-custom" sec:authorize="isAnonymous()">
+                                <i class="bi bi-box-arrow-in-right me-1"></i> Ir para Login
+                            </a>
+                            <button type="button" onclick="history.back()" class="btn btn-secondary-custom">
+                                <i class="bi bi-arrow-left me-1"></i> Página Anterior
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+</html>

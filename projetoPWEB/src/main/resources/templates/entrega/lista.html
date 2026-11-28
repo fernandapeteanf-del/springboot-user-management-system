@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
 <head th:replace="~{layout/base :: head('Entregas')}"></head>
 <body>
     <nav th:replace="~{layout/base :: navbar}"></nav>
@@ -12,7 +12,7 @@
                     <h1 class="page-title"><i class="bi bi-truck text-secondary me-2"></i>Entregas Individuais</h1>
                     <p class="page-subtitle">Rastreamento logístico por restaurante fornecedor e pedido.</p>
                 </div>
-                <div>
+                <div sec:authorize="hasRole('ADMIN')">
                     <a th:href="@{/entregas/novo}" class="btn btn-primary-custom">
                         <i class="bi bi-plus-circle me-1"></i> Nova Entrega
                     </a>
@@ -33,7 +33,7 @@
                                 <th>Conclusão</th>
                                 <th>Tempo Previsto</th>
                                 <th>Tempo Realizado</th>
-                                <th>Ações</th>
+                                <th sec:authorize="hasRole('ADMIN')">Ações</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -54,7 +54,7 @@
                                 <td th:text="${ent.dataEntrega != null ? #temporals.format(ent.dataEntrega, 'dd/MM HH:mm') : '-'}">-</td>
                                 <td th:text="${ent.tempoPrevistoMin != null ? ent.tempoPrevistoMin + ' min' : '-'}">30 min</td>
                                 <td class="fw-bold" th:text="${ent.tempoEntregaMin != null ? ent.tempoEntregaMin + ' min' : '-'}">28 min</td>
-                                <td>
+                                <td sec:authorize="hasRole('ADMIN')">
                                     <div class="btn-group btn-group-sm">
                                         <a th:href="@{'/entregas/editar/' + ${ent.id}}" class="btn btn-outline-secondary" title="Editar">
                                             <i class="bi bi-pencil"></i>
