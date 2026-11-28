@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pt-BR">
+
 <head th:replace="~{layout/base :: head('Pedidos')}"></head>
+
 <body>
     <nav th:replace="~{layout/base :: navbar}"></nav>
     <div th:replace="~{layout/base :: alerts}"></div>
@@ -39,31 +41,38 @@
                         <tbody>
                             <tr th:each="p : ${pedidos}">
                                 <td class="fw-bold" th:text="'#' + ${p.id}">#1</td>
-                                <td th:text="${p.data != null ? #temporals.format(p.data, 'dd/MM/yyyy HH:mm') : '-'}">Data</td>
-                                <td class="fw-semibold" th:text="${p.cliente != null ? p.cliente.nome : 'N/A'}">Cliente</td>
+                                <td th:text="${p.data != null ? #temporals.format(p.data, 'dd/MM/yyyy HH:mm') : '-'}">
+                                    Data</td>
+                                <td class="fw-semibold" th:text="${p.cliente != null ? p.cliente.nome : 'N/A'}">Cliente
+                                </td>
                                 <td th:text="${p.foodtech != null ? p.foodtech.nome : 'N/A'}">Foodtech</td>
                                 <td>
-                                    <span th:if="${p.cupom != null}" class="badge bg-success-subtle text-success border border-success-subtle" th:text="${p.cupom.codigo}">CUPOM10</span>
+                                    <span th:if="${p.cupom != null}"
+                                        class="badge bg-success-subtle text-success border border-success-subtle"
+                                        th:text="${p.cupom.codigo}">CUPOM10</span>
                                     <span th:if="${p.cupom == null}" class="text-muted small">-</span>
                                 </td>
                                 <td th:text="'R$ ' + ${p.taxaEntrega}">R$ 0,00</td>
                                 <td class="text-danger" th:text="'- R$ ' + ${p.desconto}">R$ 0,00</td>
                                 <td class="fw-bold text-success fs-6" th:text="'R$ ' + ${p.total}">R$ 0,00</td>
                                 <td>
-                                    <span class="badge-status" 
-                                          th:classappend="${p.statusPedido == 'Entregue' ? 'entregue' : (p.statusPedido == 'Cancelado' ? 'cancelado' : 'pendente')}"
-                                          th:text="${p.statusPedido}">Pendente</span>
+                                    <span class="badge-status"
+                                        th:classappend="${p.statusPedido == 'Entregue' ? 'entregue' : (p.statusPedido == 'Cancelado' ? 'cancelado' : 'pendente')}"
+                                        th:text="${p.statusPedido}">Pendente</span>
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">
-                                        <a th:href="@{'/pedidos/' + ${p.id}}" class="btn btn-outline-primary" title="Visualizar Detalhes">
+                                        <a th:href="@{'/pedidos/' + ${p.id}}" class="btn btn-outline-primary"
+                                            title="Visualizar Detalhes">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <a th:href="@{'/pedidos/editar/' + ${p.id}}" class="btn btn-outline-secondary" title="Editar">
+                                        <a th:href="@{'/pedidos/editar/' + ${p.id}}" class="btn btn-outline-secondary"
+                                            title="Editar">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <a sec:authorize="hasRole('ADMIN')" th:href="@{'/pedidos/excluir/' + ${p.id}}" class="btn btn-outline-danger" title="Excluir"
-                                           data-confirm="Deseja excluir este pedido?">
+                                        <a sec:authorize="hasRole('ADMIN')" th:href="@{'/pedidos/excluir/' + ${p.id}}"
+                                            class="btn btn-outline-danger" title="Excluir"
+                                            data-confirm="Deseja excluir este pedido?">
                                             <i class="bi bi-trash"></i>
                                         </a>
                                     </div>
@@ -82,4 +91,5 @@
     <footer th:replace="~{layout/base :: footer}"></footer>
     <script th:replace="~{layout/base :: scripts}"></script>
 </body>
+
 </html>
