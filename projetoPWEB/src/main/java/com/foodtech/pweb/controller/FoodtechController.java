@@ -2,8 +2,10 @@ package com.foodtech.pweb.controller;
 
 import com.foodtech.pweb.entity.Foodtech;
 import com.foodtech.pweb.service.FoodtechService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -30,7 +32,12 @@ public class FoodtechController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute("foodtech") Foodtech foodtech, RedirectAttributes redirectAttributes) {
+    public String salvar(@Valid @ModelAttribute("foodtech") Foodtech foodtech,
+                         BindingResult bindingResult,
+                         RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            return "foodtech/form";
+        }
         foodtechService.salvar(foodtech);
         redirectAttributes.addFlashAttribute("sucesso", "Foodtech salva com sucesso!");
         return "redirect:/foodtechs";

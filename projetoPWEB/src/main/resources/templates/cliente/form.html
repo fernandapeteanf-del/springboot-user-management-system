@@ -28,8 +28,10 @@
 
                             <div class="row g-3">
                                 <div class="col-md-7">
-                                    <label class="form-label" for="nome">Nome Completo / Razão Social</label>
-                                    <input type="text" class="form-control" id="nome" th:field="*{nome}" placeholder="Ex: Ana Clara Souza">
+                                    <label class="form-label" for="nome">Nome Completo / Razão Social *</label>
+                                    <input type="text" class="form-control" id="nome" th:field="*{nome}"
+                                           th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'" required placeholder="Ex: Ana Clara Souza">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</div>
                                 </div>
                                 <div class="col-md-5">
                                     <label class="form-label" for="tipoCliente">Tipo de Cliente</label>

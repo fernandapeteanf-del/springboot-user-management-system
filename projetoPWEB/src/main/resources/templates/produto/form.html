@@ -28,7 +28,9 @@
                             <div class="row g-3">
                                 <div class="col-md-8">
                                     <label class="form-label" for="nomeProduto">Nome do Produto *</label>
-                                    <input type="text" class="form-control" id="nomeProduto" th:field="*{nomeProduto}" required placeholder="Ex: Pizza Margherita Especial">
+                                    <input type="text" class="form-control" id="nomeProduto" th:field="*{nomeProduto}"
+                                           th:classappend="${#fields.hasErrors('nomeProduto')} ? 'is-invalid'" required placeholder="Ex: Pizza Margherita Especial">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nomeProduto')}" th:errors="*{nomeProduto}">Erro</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="categoriaProduto">Categoria</label>
@@ -52,7 +54,9 @@
 
                                 <div class="col-md-4">
                                     <label class="form-label" for="precoProduto">Preço Unitário (R$) *</label>
-                                    <input type="number" step="0.01" class="form-control" id="precoProduto" th:field="*{precoProduto}" required placeholder="0.00">
+                                    <input type="number" step="0.01" min="0.01" class="form-control" id="precoProduto" th:field="*{precoProduto}"
+                                           th:classappend="${#fields.hasErrors('precoProduto')} ? 'is-invalid'" required placeholder="0.00">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('precoProduto')}" th:errors="*{precoProduto}">Erro</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="calorias">Calorias (kcal)</label>

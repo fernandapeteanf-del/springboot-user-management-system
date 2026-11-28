@@ -1,6 +1,7 @@
 package com.foodtech.pweb.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,12 +24,16 @@ public class Pedido {
     @Column(nullable = false)
     private LocalDateTime data;
 
+    @NotNull(message = "Informe o valor total do pedido.")
+    @DecimalMin(value = "0.00", message = "O valor total não pode ser negativo.")
     @Column(precision = 10, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
 
+    @DecimalMin(value = "0.00", message = "O desconto não pode ser negativo.")
     @Column(precision = 10, scale = 2)
     private BigDecimal desconto = BigDecimal.ZERO;
 
+    @DecimalMin(value = "0.00", message = "A taxa de entrega não pode ser negativa.")
     @Column(name = "taxa_entrega", precision = 10, scale = 2)
     private BigDecimal taxaEntrega = BigDecimal.ZERO;
 
@@ -38,10 +43,12 @@ public class Pedido {
     @Column(name = "probabilidade_recompra", precision = 4, scale = 3)
     private BigDecimal probabilidadeRecompra;
 
+    @NotNull(message = "Selecione o cliente do pedido.")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
 
+    @NotNull(message = "Selecione a plataforma Foodtech.")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "foodtech_id")
     private Foodtech foodtech;

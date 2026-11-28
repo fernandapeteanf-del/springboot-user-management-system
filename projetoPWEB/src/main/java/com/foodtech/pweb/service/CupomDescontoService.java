@@ -40,7 +40,13 @@ public class CupomDescontoService {
 
     public CupomDesconto salvar(CupomDesconto cupom) {
         if (cupom.getCodigo() != null) {
-            cupom.setCodigo(cupom.getCodigo().toUpperCase().trim());
+            String codigoNormalizado = cupom.getCodigo().toUpperCase().trim();
+            cupom.setCodigo(codigoNormalizado);
+            repository.findByCodigo(codigoNormalizado)
+                    .filter(existente -> cupom.getId() == null || !existente.getId().equals(cupom.getId()))
+                    .ifPresent(existente -> {
+                        throw new IllegalArgumentException("Já existe um cupom cadastrado com o código '" + codigoNormalizado + "'.");
+                    });
         }
         return repository.save(cupom);
     }

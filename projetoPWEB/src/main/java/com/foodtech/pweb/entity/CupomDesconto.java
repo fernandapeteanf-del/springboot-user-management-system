@@ -1,6 +1,7 @@
 package com.foodtech.pweb.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,15 +21,22 @@ public class CupomDesconto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "O código do cupom é obrigatório.")
+    @Size(min = 3, max = 30, message = "O código do cupom deve ter entre 3 e 30 caracteres.")
     @Column(nullable = false, unique = true, length = 30)
     private String codigo;
 
+    @Size(max = 200, message = "A descrição deve ter no máximo 200 caracteres.")
     @Column(length = 200)
     private String descricao;
 
+    @NotNull(message = "Informe o percentual de desconto.")
+    @DecimalMin(value = "0.01", message = "O percentual deve ser maior que zero.")
+    @DecimalMax(value = "100.00", message = "O percentual não pode exceder 100%.")
     @Column(name = "percentual_desconto", precision = 5, scale = 2)
     private BigDecimal percentualDesconto;
 
+    @DecimalMin(value = "0.00", message = "O valor mínimo não pode ser negativo.")
     @Column(name = "valor_minimo_pedido", precision = 10, scale = 2)
     private BigDecimal valorMinimoPedido;
 

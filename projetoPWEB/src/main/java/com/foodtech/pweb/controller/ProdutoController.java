@@ -4,8 +4,10 @@ import com.foodtech.pweb.entity.Produto;
 import com.foodtech.pweb.service.EmpresaService;
 import com.foodtech.pweb.service.FoodtechService;
 import com.foodtech.pweb.service.ProdutoService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -37,7 +39,14 @@ public class ProdutoController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute("produto") Produto produto, RedirectAttributes redirectAttributes) {
+    public String salvar(@Valid @ModelAttribute("produto") Produto produto,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            carregarCombos(model);
+            return "produto/form";
+        }
         produtoService.salvar(produto);
         redirectAttributes.addFlashAttribute("sucesso", "Produto salvo com sucesso!");
         return "redirect:/produtos";

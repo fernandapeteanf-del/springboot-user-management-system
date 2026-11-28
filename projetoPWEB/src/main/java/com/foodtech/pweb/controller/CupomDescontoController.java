@@ -3,8 +3,10 @@ package com.foodtech.pweb.controller;
 import com.foodtech.pweb.entity.CupomDesconto;
 import com.foodtech.pweb.service.CupomDescontoService;
 import com.foodtech.pweb.service.FoodtechService;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -34,10 +36,23 @@ public class CupomDescontoController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute("cupom") CupomDesconto cupom, RedirectAttributes redirectAttributes) {
-        cupomService.salvar(cupom);
-        redirectAttributes.addFlashAttribute("sucesso", "Cupom de desconto cadastrado com sucesso!");
-        return "redirect:/cupons";
+    public String salvar(@Valid @ModelAttribute("cupom") CupomDesconto cupom,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("foodtechs", foodtechService.listarTodos());
+            return "cupomdesconto/form";
+        }
+        try {
+            cupomService.salvar(cupom);
+            redirectAttributes.addFlashAttribute("sucesso", "Cupom de desconto salvo com sucesso!");
+            return "redirect:/cupons";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("erro", e.getMessage());
+            model.addAttribute("foodtechs", foodtechService.listarTodos());
+            return "cupomdesconto/form";
+        }
     }
 
     @GetMapping("/editar/{id}")

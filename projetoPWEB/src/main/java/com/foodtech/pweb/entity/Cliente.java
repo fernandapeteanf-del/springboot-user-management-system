@@ -1,6 +1,8 @@
 package com.foodtech.pweb.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -18,6 +20,8 @@ public class Cliente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "O nome do cliente é obrigatório.")
+    @Size(min = 2, max = 150, message = "O nome do cliente deve ter entre 2 e 150 caracteres.")
     @Column(length = 150)
     private String nome;
 
@@ -96,7 +100,7 @@ public class Cliente {
     }
 
     public String getNome() {
-        return nome != null && !nome.isBlank() ? nome : ("Cliente #" + id);
+        return nome;
     }
 
     public void setNome(String nome) {
@@ -225,6 +229,6 @@ public class Cliente {
 
     @Override
     public String toString() {
-        return getNome();
+        return (nome != null && !nome.isBlank()) ? nome : ("Cliente #" + id);
     }
 }

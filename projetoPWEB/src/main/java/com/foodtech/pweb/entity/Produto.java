@@ -1,6 +1,7 @@
 package com.foodtech.pweb.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,12 +18,17 @@ public class Produto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "O nome do produto é obrigatório.")
+    @Size(min = 2, max = 150, message = "O nome do produto deve ter entre 2 e 150 caracteres.")
     @Column(name = "nome_produto", nullable = false, length = 150)
     private String nomeProduto;
 
+    @Size(max = 100, message = "A categoria deve ter no máximo 100 caracteres.")
     @Column(name = "categoria_produto", length = 100)
     private String categoriaProduto;
 
+    @NotNull(message = "Informe o preço do produto.")
+    @DecimalMin(value = "0.01", message = "O preço deve ser maior que zero.")
     @Column(name = "preco_produto", precision = 10, scale = 2)
     private BigDecimal precoProduto;
 

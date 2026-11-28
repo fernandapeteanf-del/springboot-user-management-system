@@ -2,8 +2,10 @@ package com.foodtech.pweb.controller;
 
 import com.foodtech.pweb.entity.Pedido;
 import com.foodtech.pweb.service.*;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -51,7 +53,14 @@ public class PedidoController {
     }
 
     @PostMapping("/salvar")
-    public String salvar(@ModelAttribute("pedido") Pedido pedido, RedirectAttributes redirectAttributes) {
+    public String salvar(@Valid @ModelAttribute("pedido") Pedido pedido,
+                         BindingResult bindingResult,
+                         Model model,
+                         RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            carregarCombos(model);
+            return "pedido/form";
+        }
         pedidoService.salvar(pedido);
         redirectAttributes.addFlashAttribute("sucesso", "Pedido salvo com sucesso!");
         return "redirect:/pedidos";

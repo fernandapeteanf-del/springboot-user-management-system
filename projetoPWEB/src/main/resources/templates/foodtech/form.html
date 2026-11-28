@@ -28,7 +28,9 @@
                             <div class="row g-3">
                                 <div class="col-md-8">
                                     <label class="form-label" for="nome">Nome da Foodtech *</label>
-                                    <input type="text" class="form-control" id="nome" th:field="*{nome}" required placeholder="Ex: iFood Express">
+                                    <input type="text" class="form-control" id="nome" th:field="*{nome}"
+                                           th:classappend="${#fields.hasErrors('nome')} ? 'is-invalid'" required placeholder="Ex: iFood Express">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}">Erro</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="segmento">Segmento</label>

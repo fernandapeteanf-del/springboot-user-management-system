@@ -1,6 +1,7 @@
 package com.foodtech.pweb.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,15 +18,20 @@ public class Foodtech {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "O nome da Foodtech é obrigatório.")
+    @Size(min = 2, max = 150, message = "O nome deve ter entre 2 e 150 caracteres.")
     @Column(nullable = false, length = 150)
     private String nome;
 
+    @Size(max = 100, message = "O segmento deve ter no máximo 100 caracteres.")
     @Column(length = 100)
     private String segmento;
 
+    @Size(max = 100, message = "A cidade sede deve ter no máximo 100 caracteres.")
     @Column(name = "cidade_sede", length = 100)
     private String cidadeSede;
 
+    @Size(max = 2, message = "Informe a sigla UF com 2 letras.")
     @Column(length = 2)
     private String estado;
 

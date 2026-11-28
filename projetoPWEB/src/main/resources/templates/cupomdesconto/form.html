@@ -28,7 +28,10 @@
                             <div class="row g-3">
                                 <div class="col-md-6">
                                     <label class="form-label" for="codigo">Código do Cupom *</label>
-                                    <input type="text" class="form-control font-monospace" id="codigo" th:field="*{codigo}" required placeholder="Ex: BEMVINDO15" style="text-transform: uppercase;">
+                                    <input type="text" class="form-control font-monospace" id="codigo" th:field="*{codigo}"
+                                           th:classappend="${#fields.hasErrors('codigo')} ? 'is-invalid'"
+                                           required placeholder="Ex: BEMVINDO15" style="text-transform: uppercase;">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('codigo')}" th:errors="*{codigo}">Erro</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="foodtech">Foodtech Responsável</label>
@@ -45,11 +48,15 @@
 
                                 <div class="col-md-4">
                                     <label class="form-label" for="percentualDesconto">Percentual Desconto (%) *</label>
-                                    <input type="number" step="0.01" min="0" max="100" class="form-control" id="percentualDesconto" th:field="*{percentualDesconto}" required placeholder="15.00">
+                                    <input type="number" step="0.01" min="0.01" max="100" class="form-control" id="percentualDesconto" th:field="*{percentualDesconto}"
+                                           th:classappend="${#fields.hasErrors('percentualDesconto')} ? 'is-invalid'" required placeholder="15.00">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('percentualDesconto')}" th:errors="*{percentualDesconto}">Erro</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="valorMinimoPedido">Valor Mínimo do Pedido (R$)</label>
-                                    <input type="number" step="0.01" class="form-control" id="valorMinimoPedido" th:field="*{valorMinimoPedido}" placeholder="50.00">
+                                    <input type="number" step="0.01" min="0" class="form-control" id="valorMinimoPedido" th:field="*{valorMinimoPedido}"
+                                           th:classappend="${#fields.hasErrors('valorMinimoPedido')} ? 'is-invalid'" placeholder="50.00">
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('valorMinimoPedido')}" th:errors="*{valorMinimoPedido}">Erro</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="dataValidade">Data de Validade</label>
