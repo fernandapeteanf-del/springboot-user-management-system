@@ -3,6 +3,7 @@ package com.foodtech.pweb.config;
 import com.foodtech.pweb.entity.*;
 import com.foodtech.pweb.repository.*;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -29,6 +30,8 @@ public class DataLoader implements CommandLineRunner {
     private final AvaliacaoRepository avaliacaoRepository;
     private final OperacaoLogisticaRepository logisticaRepository;
     private final FinanceiroMensalRepository financeiroRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
     public DataLoader(FoodtechRepository foodtechRepository, EmpresaRepository empresaRepository,
                       ClienteRepository clienteRepository, ProdutoRepository produtoRepository,
@@ -38,7 +41,8 @@ public class DataLoader implements CommandLineRunner {
                       HistoricoStatusPedidoRepository historicoRepository, PagamentoRepository pagamentoRepository,
                       EntregaRepository entregaRepository, AtendimentoRepository atendimentoRepository,
                       AvaliacaoRepository avaliacaoRepository, OperacaoLogisticaRepository logisticaRepository,
-                      FinanceiroMensalRepository financeiroRepository) {
+                      FinanceiroMensalRepository financeiroRepository,
+                      UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.foodtechRepository = foodtechRepository;
         this.empresaRepository = empresaRepository;
         this.clienteRepository = clienteRepository;
@@ -56,10 +60,14 @@ public class DataLoader implements CommandLineRunner {
         this.avaliacaoRepository = avaliacaoRepository;
         this.logisticaRepository = logisticaRepository;
         this.financeiroRepository = financeiroRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void run(String... args) {
+        carregarUsuariosIniciais();
+
         if (foodtechRepository.count() > 0) return;
 
         // 1. Foodtechs
@@ -173,5 +181,44 @@ public class DataLoader implements CommandLineRunner {
         // 11. Financeiro Mensal
         FinanceiroMensal fin1 = new FinanceiroMensal(null, LocalDate.now().withDayOfMonth(1).minusMonths(1), 14500, new BigDecimal("850000.00"), new BigDecimal("120000.00"), new BigDecimal("95000.00"), new BigDecimal("420000.00"), new BigDecimal("42.50"), new BigDecimal("380.00"), new BigDecimal("4.20"), new BigDecimal("645000.00"), f1);
         financeiroRepository.save(fin1);
+    }
+
+    private void carregarUsuariosIniciais() {
+        if (usuarioRepository.count() > 0) return;
+
+        // Credenciais fictícias de demonstração (criptografadas com BCrypt)
+        Usuario admin = new Usuario(
+                null,
+                "Administrador Foodtech",
+                "admin",
+                "admin@foodtech.local",
+                passwordEncoder.encode("Admin@123"),
+                PerfilUsuario.ADMIN,
+                true
+        );
+
+        Usuario user = new Usuario(
+                null,
+                "Usuário Demonstração",
+                "usuario",
+                "usuario@foodtech.local",
+                passwordEncoder.encode("User@123"),
+                PerfilUsuario.USER,
+                true
+        );
+
+        Usuario operadora = new Usuario(
+                null,
+                "Ana Clara Souza",
+                "ana.cliente",
+                "ana.souza@foodtech.local",
+                passwordEncoder.encode("User@123"),
+                PerfilUsuario.USER,
+                true
+        );
+
+        usuarioRepository.save(admin);
+        usuarioRepository.save(user);
+        usuarioRepository.save(operadora);
     }
 }
