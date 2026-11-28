@@ -100,8 +100,8 @@ projetoPWEB-1/
 ### 5.1 Clonar o repositório
 
 ```bash
-git clone <url-do-repositorio>
-cd projetoPWEB-1/projetoPWEB
+git clone https://github.com/fernandapeteanf-del/springboot-user-management-system.git
+cd springboot-user-management-system/projetoPWEB
 ```
 
 ### 5.2 Configuração do Banco de Dados (H2 — Padrão)
