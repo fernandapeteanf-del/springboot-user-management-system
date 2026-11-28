@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Atendimentos & NPS')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-headset text-primary me-2"></i>Atendimentos & Satisfação (NPS)</h1>
+                    <p class="page-subtitle">Chamados de suporte, resolução no primeiro contato e notas de NPS.</p>
+                </div>
+                <div>
+                    <a th:href="@{/atendimentos/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Atendimento
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Data</th>
+                                <th>Cliente</th>
+                                <th>Foodtech</th>
+                                <th>Canal</th>
+                                <th>Assunto</th>
+                                <th>Tempo (min)</th>
+                                <th>Resolvido 1º Contato</th>
+                                <th>NPS</th>
+                                <th>Categoria NPS</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="at : ${atendimentos}">
+                                <td class="fw-bold" th:text="'#' + ${at.id}">#1</td>
+                                <td th:text="${at.dataAtendimento != null ? #temporals.format(at.dataAtendimento, 'dd/MM/yyyy') : '-'}">Data</td>
+                                <td class="fw-semibold text-primary" th:text="${at.cliente != null ? at.cliente.nome : 'N/A'}">Cliente</td>
+                                <td th:text="${at.foodtech != null ? at.foodtech.nome : 'N/A'}">Foodtech</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${at.canalAtendimento}">Chat</span></td>
+                                <td th:text="${at.assunto}">Dúvida</td>
+                                <td th:text="${at.tempoAtendimentoMin != null ? at.tempoAtendimentoMin + ' min' : '-'}">5 min</td>
+                                <td>
+                                    <span th:if="${at.resolvidoPrimeiroContato}" class="badge bg-success"><i class="bi bi-check-lg"></i> Sim</span>
+                                    <span th:if="${!at.resolvidoPrimeiroContato}" class="badge bg-secondary">Não</span>
+                                </td>
+                                <td class="fw-bold" th:text="${at.notaNps != null ? at.notaNps : '-'}">9</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${at.categoriaNps == 'Promotor' ? 'promotor' : (at.categoriaNps == 'Detrator' ? 'detrator' : 'neutro')}"
+                                          th:text="${at.categoriaNps}">Promotor</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/atendimentos/editar/' + ${at.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/atendimentos/excluir/' + ${at.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este atendimento?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(atendimentos)}">
+                                <td colspan="11" class="text-center text-muted py-4">Nenhum atendimento registrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

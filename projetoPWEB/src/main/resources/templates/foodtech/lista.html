@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Foodtechs')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-building text-warning me-2"></i>Foodtechs Cadastradas</h1>
+                    <p class="page-subtitle">Plataformas intermediadoras de pedidos e serviços no ecossistema.</p>
+                </div>
+                <div>
+                    <a th:href="@{/foodtechs/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Foodtech
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Nome</th>
+                                <th>Segmento</th>
+                                <th>Cidade / UF</th>
+                                <th>Fundação</th>
+                                <th>Porte</th>
+                                <th>Modelo Negócio</th>
+                                <th>Investimento</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="f : ${foodtechs}">
+                                <td class="fw-bold" th:text="'#' + ${f.id}">#1</td>
+                                <td class="fw-semibold text-primary" th:text="${f.nome}">Nome</td>
+                                <td th:text="${f.segmento}">Segmento</td>
+                                <td th:text="${f.cidadeSede} + ' / ' + ${f.estado}">Cidade / UF</td>
+                                <td th:text="${f.anoFundacao}">2015</td>
+                                <td><span class="badge bg-secondary" th:text="${f.porte}">Grande</span></td>
+                                <td th:text="${f.modeloNegocio}">Marketplace</td>
+                                <td class="text-success fw-bold" th:text="'R$ ' + ${#numbers.formatDecimal(f.investimentoEstimado, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/foodtechs/editar/' + ${f.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/foodtechs/excluir/' + ${f.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja realmente excluir esta Foodtech?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(foodtechs)}">
+                                <td colspan="9" class="text-center text-muted py-4">Nenhuma Foodtech cadastrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

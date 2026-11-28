@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${estoque.id != null ? 'Editar Estoque' : 'Novo Estoque'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${estoque.id != null ? 'Editar Estoque' : 'Cadastrar Novo Estoque'}">Estoque</h1>
+                    <p class="page-subtitle">Controle de saldo e inventário do produto.</p>
+                </div>
+                <div>
+                    <a th:href="@{/estoques}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-card">
+                        <form th:action="@{/estoques/salvar}" th:object="${estoque}" method="post">
+                            <input type="hidden" th:field="*{id}">
+                            <input type="hidden" th:field="*{dataAtualizacao}">
+
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label" for="produto">Produto Ofertado *</label>
+                                    <select class="form-select" id="produto" th:field="*{produto}" required>
+                                        <option value="">Selecione o produto...</option>
+                                        <option th:each="prod : ${produtos}" th:value="${prod.id}" th:text="${prod.nomeProduto} + ' (' + (${prod.empresa != null ? prod.empresa.nome : ''}) + ')'"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="situacao">Situação</label>
+                                    <select class="form-select" id="situacao" th:field="*{situacao}">
+                                        <option value="Disponível">Disponível</option>
+                                        <option value="Baixo Estoque">Baixo Estoque</option>
+                                        <option value="Indisponível">Indisponível</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="quantidadeDisponivel">Qtd. Disponível *</label>
+                                    <input type="number" min="0" class="form-control" id="quantidadeDisponivel" th:field="*{quantidadeDisponivel}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="quantidadeReservada">Qtd. Reservada</label>
+                                    <input type="number" min="0" class="form-control" id="quantidadeReservada" th:field="*{quantidadeReservada}">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/estoques}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Estoque
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

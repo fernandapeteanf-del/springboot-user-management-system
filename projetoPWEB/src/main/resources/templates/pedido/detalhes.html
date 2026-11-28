@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Detalhes do Pedido #' + ${pedido.id})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            
+            <div class="page-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="page-title" th:text="'Pedido #' + ${pedido.id}">Pedido #1</h1>
+                    <p class="page-subtitle">Visualização completa do ciclo de vida, itens, pagamentos e rastreio.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{'/itens-pedido/novo?pedidoId=' + ${pedido.id}}" class="btn btn-outline-primary">
+                        <i class="bi bi-cart-plus me-1"></i> Adicionar Item
+                    </a>
+                    <a th:href="@{/pedidos}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Lista de Pedidos
+                    </a>
+                </div>
+            </div>
+
+            <!-- Resumo do Pedido -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="table-card p-4">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-2"></i>Informações Gerais</h5>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="text-muted small">Cliente Comprador</label>
+                                <p class="fw-bold mb-0 text-primary" th:text="${pedido.cliente != null ? pedido.cliente.nome : 'N/A'}">Ana Clara</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="text-muted small">Plataforma Foodtech</label>
+                                <p class="fw-semibold mb-0" th:text="${pedido.foodtech != null ? pedido.foodtech.nome : 'N/A'}">iFood Express</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="text-muted small">Data e Horário</label>
+                                <p class="fw-semibold mb-0" th:text="${pedido.data != null ? #temporals.format(pedido.data, 'dd/MM/yyyy HH:mm:ss') : '-'}">Data</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="text-muted small">Cupom de Desconto</label>
+                                <p class="mb-0">
+                                    <span th:if="${pedido.cupom != null}" class="badge bg-success-subtle text-success border border-success-subtle" th:text="${pedido.cupom.codigo} + ' (' + ${pedido.cupom.percentualDesconto} + '% OFF)'">CUPOM</span>
+                                    <span th:if="${pedido.cupom == null}" class="text-muted small">Nenhum cupom aplicado</span>
+                                </p>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="text-muted small">Taxa de Entrega</label>
+                                <p class="fw-semibold mb-0" th:text="'R$ ' + ${pedido.taxaEntrega}">R$ 0,00</p>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="text-muted small">Desconto Aplicado</label>
+                                <p class="fw-semibold text-danger mb-0" th:text="'- R$ ' + ${pedido.desconto}">R$ 0,00</p>
+                            </div>
+                            <div class="col-sm-4">
+                                <label class="text-muted small">Total Final</label>
+                                <h4 class="fw-bold text-success mb-0" th:text="'R$ ' + ${pedido.total}">R$ 0,00</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário de Atualização Rápida de Status -->
+                <div class="col-lg-4">
+                    <div class="form-card h-100">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-arrow-repeat text-warning me-2"></i>Atualizar Status</h5>
+                        <form th:action="@{'/pedidos/' + ${pedido.id} + '/status'}" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Situação Atual</label>
+                                <div>
+                                    <span class="badge-status" 
+                                          th:classappend="${pedido.statusPedido == 'Entregue' ? 'entregue' : (pedido.statusPedido == 'Cancelado' ? 'cancelado' : 'pendente')}"
+                                          th:text="${pedido.statusPedido}">Pendente</span>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="statusNovo">Novo Status</label>
+                                <select class="form-select" id="statusNovo" name="statusNovo" required>
+                                    <option value="Confirmado">Confirmado</option>
+                                    <option value="Em Preparo">Em Preparo</option>
+                                    <option value="Em Entrega">Em Entrega</option>
+                                    <option value="Entregue">Entregue</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="motivo">Motivo / Observação</label>
+                                <input type="text" class="form-control" id="motivo" name="motivo" placeholder="Ex: Pagamento confirmado, saiu para rota">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="responsavel">Responsável</label>
+                                <input type="text" class="form-control" id="responsavel" name="responsavel" value="Operador Sistema">
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 fw-bold">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Gravar Alteração
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Itens do Pedido -->
+            <div class="table-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Itens do Pedido (Classe Associativa)</h5>
+                    <a th:href="@{'/itens-pedido/novo?pedidoId=' + ${pedido.id}}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Item
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Produto</th>
+                                <th>Fornecedor</th>
+                                <th>Qtd.</th>
+                                <th>Preço Unitário</th>
+                                <th>Subtotal</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${pedido.itens}">
+                                <td class="fw-bold" th:text="'#' + ${item.id}">#1</td>
+                                <td class="fw-semibold text-primary" th:text="${item.produto != null ? item.produto.nomeProduto : 'N/A'}">Produto</td>
+                                <td th:text="${item.produto != null && item.produto.empresa != null ? item.produto.empresa.nome : 'N/A'}">Fornecedor</td>
+                                <td th:text="${item.quantidade}">1</td>
+                                <td th:text="'R$ ' + ${item.valor}">R$ 0,00</td>
+                                <td class="fw-bold text-success" th:text="'R$ ' + ${item.subTotal}">R$ 0,00</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/itens-pedido/editar/' + ${item.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/itens-pedido/excluir/' + ${item.id} + '?pedidoId=' + ${pedido.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este item?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pedido.itens)}">
+                                <td colspan="7" class="text-center text-muted py-3">Nenhum item adicionado a este pedido.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Histórico de Status e Pagamentos em colunas -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="table-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-secondary me-2"></i>Histórico de Alterações de Status</h5>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Transição</th>
+                                        <th>Motivo</th>
+                                        <th>Responsável</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="h : ${pedido.historico}">
+                                        <td class="small" th:text="${#temporals.format(h.dataAlteracao, 'dd/MM HH:mm')}">Data</td>
+                                        <td>
+                                            <span class="badge bg-light text-dark border" th:text="${h.statusAnterior}">Anterior</span>
+                                            <i class="bi bi-arrow-right mx-1"></i>
+                                            <span class="badge bg-primary" th:text="${h.statusNovo}">Novo</span>
+                                        </td>
+                                        <td class="small" th:text="${h.motivo}">Motivo</td>
+                                        <td class="small text-muted" th:text="${h.responsavel}">Sistema</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(pedido.historico)}">
+                                        <td colspan="4" class="text-center text-muted small py-3">Sem histórico registrado.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="table-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-credit-card text-success me-2"></i>Pagamentos Vinculados</h5>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Forma</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th>Referência</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="pag : ${pedido.pagamentos}">
+                                        <td class="fw-semibold" th:text="${pag.formaPagamento}">PIX</td>
+                                        <td class="fw-bold text-success" th:text="'R$ ' + ${pag.valor}">R$ 0,00</td>
+                                        <td><span class="badge bg-success" th:text="${pag.statusPagamento}">Aprovado</span></td>
+                                        <td class="small font-monospace" th:text="${pag.referenciaTransacao}">REF</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(pedido.pagamentos)}">
+                                        <td colspan="4" class="text-center text-muted small py-3">Nenhum pagamento registrado.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Entregas e Avaliação -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="table-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-truck text-info me-2"></i>Entregas por Restaurante</h5>
+                        <div class="table-responsive">
+                            <table class="table table-custom align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Restaurante</th>
+                                        <th>Status Entrega</th>
+                                        <th>Previsto</th>
+                                        <th>Realizado</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="ent : ${pedido.entregas}">
+                                        <td th:text="${ent.empresa != null ? ent.empresa.nome : 'N/A'}">Restaurante</td>
+                                        <td><span class="badge bg-info text-dark" th:text="${ent.statusEntrega}">Status</span></td>
+                                        <td th:text="${ent.tempoPrevistoMin != null ? ent.tempoPrevistoMin + ' min' : '-'}">-</td>
+                                        <td th:text="${ent.tempoEntregaMin != null ? ent.tempoEntregaMin + ' min' : '-'}">-</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(pedido.entregas)}">
+                                        <td colspan="4" class="text-center text-muted small py-3">Nenhuma entrega registrada.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="table-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="bi bi-chat-quote text-warning me-2"></i>Avaliação do Cliente</h5>
+                        <div th:if="${pedido.avaliacao != null}">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="fs-4 text-warning me-2" th:text="${pedido.avaliacao.nota} + ' ★'">5 ★</span>
+                                <span class="text-muted small" th:text="'Registrada em ' + ${#temporals.format(pedido.avaliacao.dataAvaliacao, 'dd/MM/yyyy HH:mm')}">Data</span>
+                            </div>
+                            <blockquote class="blockquote fs-6 text-secondary bg-light p-3 rounded" th:text="${pedido.avaliacao.comentario}">
+                                "Excelente pedido!"
+                            </blockquote>
+                        </div>
+                        <div th:if="${pedido.avaliacao == null}" class="text-center text-muted py-4">
+                            <i class="bi bi-star text-muted fs-3 d-block mb-2"></i>
+                            <p class="mb-0">Pedido ainda não avaliado pelo cliente.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

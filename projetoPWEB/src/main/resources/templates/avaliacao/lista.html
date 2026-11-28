@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Avaliações')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-chat-quote text-warning me-2"></i>Avaliações de Clientes</h1>
+                    <p class="page-subtitle">Feedback, notas de 1 a 5 estrelas e comentários sobre os pedidos entregues.</p>
+                </div>
+                <div>
+                    <a th:href="@{/avaliacoes/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Avaliação
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Data</th>
+                                <th>Nota</th>
+                                <th>Comentário</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="av : ${avaliacoes}">
+                                <td class="fw-bold" th:text="'#' + ${av.id}">#1</td>
+                                <td>
+                                    <a th:if="${av.pedido != null}" th:href="@{'/pedidos/' + ${av.pedido.id}}" class="fw-semibold text-primary" th:text="'Pedido #' + ${av.pedido.id}">#1</a>
+                                    <span th:if="${av.pedido == null}">-</span>
+                                </td>
+                                <td class="fw-semibold" th:text="${av.cliente != null ? av.cliente.nome : 'N/A'}">Cliente</td>
+                                <td th:text="${av.dataAvaliacao != null ? #temporals.format(av.dataAvaliacao, 'dd/MM/yyyy HH:mm') : '-'}">Data</td>
+                                <td>
+                                    <span class="fs-6 text-warning fw-bold" th:text="${av.nota} + ' ★'">5 ★</span>
+                                </td>
+                                <td class="text-truncate" style="max-width: 300px;" th:text="${av.comentario}">Comentário</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/avaliacoes/editar/' + ${av.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/avaliacoes/excluir/' + ${av.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir esta avaliação?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(avaliacoes)}">
+                                <td colspan="7" class="text-center text-muted py-4">Nenhuma avaliação cadastrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

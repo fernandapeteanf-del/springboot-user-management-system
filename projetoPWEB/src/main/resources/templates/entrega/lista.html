@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Entregas')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-truck text-secondary me-2"></i>Entregas Individuais</h1>
+                    <p class="page-subtitle">Rastreamento logístico por restaurante fornecedor e pedido.</p>
+                </div>
+                <div>
+                    <a th:href="@{/entregas/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Entrega
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Pedido</th>
+                                <th>Empresa (Restaurante)</th>
+                                <th>Status</th>
+                                <th>Previsão</th>
+                                <th>Saída</th>
+                                <th>Conclusão</th>
+                                <th>Tempo Previsto</th>
+                                <th>Tempo Realizado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ent : ${entregas}">
+                                <td class="fw-bold" th:text="'#' + ${ent.id}">#1</td>
+                                <td>
+                                    <a th:if="${ent.pedido != null}" th:href="@{'/pedidos/' + ${ent.pedido.id}}" class="fw-semibold text-primary" th:text="'Pedido #' + ${ent.pedido.id}">#1</a>
+                                    <span th:if="${ent.pedido == null}">-</span>
+                                </td>
+                                <td th:text="${ent.empresa != null ? ent.empresa.nome : 'N/A'}">Restaurante</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${ent.statusEntrega == 'Entregue' ? 'entregue' : (ent.statusEntrega == 'Falha na Entrega' ? 'cancelado' : 'pendente')}"
+                                          th:text="${ent.statusEntrega}">Em Rota</span>
+                                </td>
+                                <td th:text="${ent.dataPrevisao != null ? #temporals.format(ent.dataPrevisao, 'dd/MM HH:mm') : '-'}">-</td>
+                                <td th:text="${ent.dataSaida != null ? #temporals.format(ent.dataSaida, 'dd/MM HH:mm') : '-'}">-</td>
+                                <td th:text="${ent.dataEntrega != null ? #temporals.format(ent.dataEntrega, 'dd/MM HH:mm') : '-'}">-</td>
+                                <td th:text="${ent.tempoPrevistoMin != null ? ent.tempoPrevistoMin + ' min' : '-'}">30 min</td>
+                                <td class="fw-bold" th:text="${ent.tempoEntregaMin != null ? ent.tempoEntregaMin + ' min' : '-'}">28 min</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/entregas/editar/' + ${ent.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/entregas/excluir/' + ${ent.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir esta entrega?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(entregas)}">
+                                <td colspan="10" class="text-center text-muted py-4">Nenhuma entrega registrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

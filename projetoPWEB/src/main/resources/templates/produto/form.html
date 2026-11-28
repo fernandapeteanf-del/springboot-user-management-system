@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${produto.id != null ? 'Editar Produto' : 'Novo Produto'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${produto.id != null ? 'Editar Produto' : 'Cadastrar Novo Produto'}">Produto</h1>
+                    <p class="page-subtitle">Oferta do produto associada a um fornecedor e uma plataforma.</p>
+                </div>
+                <div>
+                    <a th:href="@{/produtos}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="form-card">
+                        <form th:action="@{/produtos/salvar}" th:object="${produto}" method="post">
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label class="form-label" for="nomeProduto">Nome do Produto *</label>
+                                    <input type="text" class="form-control" id="nomeProduto" th:field="*{nomeProduto}" required placeholder="Ex: Pizza Margherita Especial">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="categoriaProduto">Categoria</label>
+                                    <input type="text" class="form-control" id="categoriaProduto" th:field="*{categoriaProduto}" placeholder="Ex: Pizzas, Japonesa, Sobremesas">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="empresa">Empresa Fornecedora (Restaurante) *</label>
+                                    <select class="form-select" id="empresa" th:field="*{empresa}">
+                                        <option value="">Selecione a empresa...</option>
+                                        <option th:each="emp : ${empresas}" th:value="${emp.id}" th:text="${emp.nome}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="foodtech">Plataforma Foodtech *</label>
+                                    <select class="form-select" id="foodtech" th:field="*{foodtech}">
+                                        <option value="">Selecione a foodtech...</option>
+                                        <option th:each="f : ${foodtechs}" th:value="${f.id}" th:text="${f.nome}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="precoProduto">Preço Unitário (R$) *</label>
+                                    <input type="number" step="0.01" class="form-control" id="precoProduto" th:field="*{precoProduto}" required placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="calorias">Calorias (kcal)</label>
+                                    <input type="number" class="form-control" id="calorias" th:field="*{calorias}" placeholder="Ex: 650">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="avaliacaoMedia">Avaliação Média (1 a 5)</label>
+                                    <input type="number" step="0.01" min="1" max="5" class="form-control" id="avaliacaoMedia" th:field="*{avaliacaoMedia}" placeholder="Ex: 4.80">
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="quantidadeVendidaMes">Qtd. Vendida Mês</label>
+                                    <input type="number" class="form-control" id="quantidadeVendidaMes" th:field="*{quantidadeVendidaMes}" placeholder="0">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="margemLucroPercentual">Margem Lucro (0.15 = 15%)</label>
+                                    <input type="number" step="0.01" class="form-control" id="margemLucroPercentual" th:field="*{margemLucroPercentual}" placeholder="0.30">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="mesReferenciaVendas">Mês Referência (YYYY-MM)</label>
+                                    <input type="text" class="form-control" id="mesReferenciaVendas" th:field="*{mesReferenciaVendas}" placeholder="2024-05">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/produtos}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Produto
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

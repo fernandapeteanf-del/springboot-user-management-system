@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Pagamentos')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-credit-card text-info me-2"></i>Pagamentos</h1>
+                    <p class="page-subtitle">Transações financeiras e tentativas de cobrança vinculadas a pedidos.</p>
+                </div>
+                <div>
+                    <a th:href="@{/pagamentos/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Pagamento
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Pedido</th>
+                                <th>Forma de Pagamento</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data Criação</th>
+                                <th>Confirmação</th>
+                                <th>Referência</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="pag : ${pagamentos}">
+                                <td class="fw-bold" th:text="'#' + ${pag.id}">#1</td>
+                                <td>
+                                    <a th:if="${pag.pedido != null}" th:href="@{'/pedidos/' + ${pag.pedido.id}}" class="fw-semibold text-primary" th:text="'Pedido #' + ${pag.pedido.id}">#1</a>
+                                    <span th:if="${pag.pedido == null}">-</span>
+                                </td>
+                                <td th:text="${pag.formaPagamento}">PIX</td>
+                                <td class="fw-bold text-success" th:text="'R$ ' + ${pag.valor}">R$ 0,00</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${pag.statusPagamento == 'Aprovado' ? 'aprovado' : (pag.statusPagamento == 'Recusado' ? 'cancelado' : 'pendente')}"
+                                          th:text="${pag.statusPagamento}">Aprovado</span>
+                                </td>
+                                <td th:text="${pag.dataCriacao != null ? #temporals.format(pag.dataCriacao, 'dd/MM/yyyy HH:mm') : '-'}">Data</td>
+                                <td th:text="${pag.dataConfirmacao != null ? #temporals.format(pag.dataConfirmacao, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                                <td class="small font-monospace text-muted" th:text="${pag.referenciaTransacao}">REF</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/pagamentos/editar/' + ${pag.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/pagamentos/excluir/' + ${pag.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este pagamento?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(pagamentos)}">
+                                <td colspan="9" class="text-center text-muted py-4">Nenhum pagamento cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

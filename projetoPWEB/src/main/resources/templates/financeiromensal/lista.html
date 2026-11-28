@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Demonstrativos Financeiros')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-graph-up-arrow text-success me-2"></i>Financeiro Mensal</h1>
+                    <p class="page-subtitle">Demonstrativos agregados de receitas, custos, CAC, LTV e churn por foodtech.</p>
+                </div>
+                <div>
+                    <a th:href="@{/financeiro/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Demonstrativo
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Mês / Ano</th>
+                                <th>Foodtech</th>
+                                <th>Clientes Ativos</th>
+                                <th>Receita Pedidos</th>
+                                <th>Receita Assinaturas</th>
+                                <th>Custo Operacional</th>
+                                <th>Resultado Líquido</th>
+                                <th>CAC / LTV</th>
+                                <th>Churn %</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="fin : ${demonstrativos}">
+                                <td class="fw-bold" th:text="'#' + ${fin.id}">#1</td>
+                                <td class="fw-semibold" th:text="${fin.dataReferencia != null ? #temporals.format(fin.dataReferencia, 'MM/yyyy') : '-'}">05/2024</td>
+                                <td class="text-primary" th:text="${fin.foodtech != null ? fin.foodtech.nome : 'N/A'}">iFood</td>
+                                <td th:text="${fin.clientesAtivos}">14.500</td>
+                                <td class="text-success" th:text="'R$ ' + ${#numbers.formatDecimal(fin.receitaPedidos, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td class="text-success" th:text="'R$ ' + ${#numbers.formatDecimal(fin.receitaAssinaturas, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td class="text-danger" th:text="'R$ ' + ${#numbers.formatDecimal(fin.custoOperacional, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td class="fw-bold text-success fs-6" th:text="'R$ ' + ${#numbers.formatDecimal(fin.resultadoOperacional, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td class="small" th:text="'R$ ' + ${fin.cac} + ' / R$ ' + ${fin.ltv}">R$ 40 / R$ 350</td>
+                                <td th:text="${fin.taxaChurnPercentual} + '%'">4.2%</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/financeiro/editar/' + ${fin.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/financeiro/excluir/' + ${fin.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este demonstrativo financeiro?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(demonstrativos)}">
+                                <td colspan="11" class="text-center text-muted py-4">Nenhum demonstrativo cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${pedido.id != null ? 'Editar Pedido' : 'Novo Pedido'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${pedido.id != null ? 'Editar Pedido' : 'Cadastrar Novo Pedido'}">Pedido</h1>
+                    <p class="page-subtitle">Configuração do pedido, cliente, plataforma e valores.</p>
+                </div>
+                <div>
+                    <a th:href="@{/pedidos}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="form-card">
+                        <form th:action="@{/pedidos/salvar}" th:object="${pedido}" method="post">
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="cliente">Cliente *</label>
+                                    <select class="form-select" id="cliente" th:field="*{cliente}" required>
+                                        <option value="">Selecione o cliente...</option>
+                                        <option th:each="cli : ${clientes}" th:value="${cli.id}" th:text="${cli.nome}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="foodtech">Foodtech (Plataforma) *</label>
+                                    <select class="form-select" id="foodtech" th:field="*{foodtech}" required>
+                                        <option value="">Selecione a plataforma...</option>
+                                        <option th:each="f : ${foodtechs}" th:value="${f.id}" th:text="${f.nome}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="cupom">Cupom Promocional (Periférica)</label>
+                                    <select class="form-select" id="cupom" th:field="*{cupom}">
+                                        <option value="">Sem cupom de desconto</option>
+                                        <option th:each="cup : ${cupons}" th:value="${cup.id}" th:text="${cup.codigo} + ' (' + ${cup.percentualDesconto} + '% desc)'"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="statusPedido">Status do Pedido</label>
+                                    <select class="form-select" id="statusPedido" th:field="*{statusPedido}">
+                                        <option value="Pendente">Pendente</option>
+                                        <option value="Confirmado">Confirmado</option>
+                                        <option value="Em Preparo">Em Preparo</option>
+                                        <option value="Em Entrega">Em Entrega</option>
+                                        <option value="Entregue">Entregue</option>
+                                        <option value="Cancelado">Cancelado</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="taxaEntrega">Taxa de Entrega (R$)</label>
+                                    <input type="number" step="0.01" class="form-control" id="taxaEntrega" th:field="*{taxaEntrega}" placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="desconto">Desconto Manual (R$)</label>
+                                    <input type="number" step="0.01" class="form-control" id="desconto" th:field="*{desconto}" placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="total">Valor Total (R$) *</label>
+                                    <input type="number" step="0.01" class="form-control" id="total" th:field="*{total}" required placeholder="0.00">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="probabilidadeRecompra">Probabilidade de Recompra (0 a 1)</label>
+                                    <input type="number" step="0.001" min="0" max="1" class="form-control" id="probabilidadeRecompra" th:field="*{probabilidadeRecompra}" placeholder="0.850">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/pedidos}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Pedido
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

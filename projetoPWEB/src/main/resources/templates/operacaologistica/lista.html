@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Operações Logísticas')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-geo-alt text-primary me-2"></i>Operações Logísticas</h1>
+                    <p class="page-subtitle">Métricas agregadas por Foodtech, data e modalidade veicular.</p>
+                </div>
+                <div>
+                    <a th:href="@{/logistica/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Operação
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Data</th>
+                                <th>Foodtech</th>
+                                <th>Veículo</th>
+                                <th>Qtd. Entregas</th>
+                                <th>Custo Médio</th>
+                                <th>Tempo Médio</th>
+                                <th>Avaliação Entregador</th>
+                                <th>Eficiência</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="op : ${operacoes}">
+                                <td class="fw-bold" th:text="'#' + ${op.id}">#1</td>
+                                <td th:text="${op.dataOperacao != null ? #temporals.format(op.dataOperacao, 'dd/MM/yyyy') : '-'}">Data</td>
+                                <td class="fw-semibold text-primary" th:text="${op.foodtech != null ? op.foodtech.nome : 'N/A'}">iFood</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${op.tipoVeiculo}">Moto</span></td>
+                                <td class="fw-bold" th:text="${op.quantidadeEntregas}">420</td>
+                                <td th:text="'R$ ' + ${op.custoMedioEntrega}">R$ 8,75</td>
+                                <td th:text="${op.tempoMedioEntregaMin} + ' min'">27.4 min</td>
+                                <td><span class="badge bg-warning text-dark" th:text="${op.avaliacaoEntregador} + ' ★'">4.8 ★</span></td>
+                                <td class="fw-bold text-success" th:text="${op.scoreEficienciaOperacional} + '%'">94.5%</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/logistica/editar/' + ${op.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/logistica/excluir/' + ${op.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este registro operacional?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(operacoes)}">
+                                <td colspan="10" class="text-center text-muted py-4">Nenhuma operação logística cadastrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

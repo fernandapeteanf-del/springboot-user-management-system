@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${pagamento.id != null ? 'Editar Pagamento' : 'Novo Pagamento'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${pagamento.id != null ? 'Editar Pagamento' : 'Registrar Novo Pagamento'}">Pagamento</h1>
+                    <p class="page-subtitle">Cobrança e validação de transação financeira.</p>
+                </div>
+                <div>
+                    <a th:href="@{/pagamentos}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-card">
+                        <form th:action="@{/pagamentos/salvar}" th:object="${pagamento}" method="post">
+                            <input type="hidden" th:field="*{id}">
+                            <input type="hidden" th:field="*{dataCriacao}">
+                            <input type="hidden" th:field="*{dataConfirmacao}">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="pedido">Pedido Associado *</label>
+                                    <select class="form-select" id="pedido" th:field="*{pedido}" required>
+                                        <option value="">Selecione o pedido...</option>
+                                        <option th:each="ped : ${pedidos}" th:value="${ped.id}" th:text="'Pedido #' + ${ped.id} + ' - Total R$ ' + ${ped.total}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="formaPagamento">Forma de Pagamento</label>
+                                    <select class="form-select" id="formaPagamento" th:field="*{formaPagamento}">
+                                        <option value="PIX">PIX Instantâneo</option>
+                                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                                        <option value="Cartão de Débito">Cartão de Débito</option>
+                                        <option value="Boleto Bancário">Boleto Bancário</option>
+                                        <option value="Vale Refeição">Vale Refeição / Alimentação</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="valor">Valor do Pagamento (R$) *</label>
+                                    <input type="number" step="0.01" class="form-control" id="valor" th:field="*{valor}" required placeholder="0.00">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="statusPagamento">Status do Pagamento</label>
+                                    <select class="form-select" id="statusPagamento" th:field="*{statusPagamento}">
+                                        <option value="Pendente">Pendente</option>
+                                        <option value="Aprovado">Aprovado</option>
+                                        <option value="Recusado">Recusado</option>
+                                        <option value="Estornado">Estornado</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="referenciaTransacao">Código / Referência da Transação</label>
+                                    <input type="text" class="form-control font-monospace" id="referenciaTransacao" th:field="*{referenciaTransacao}" placeholder="Ex: PIX-BR-8822339944">
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/pagamentos}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Pagamento
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

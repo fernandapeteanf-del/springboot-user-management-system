@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${atendimento.id != null ? 'Editar Atendimento' : 'Novo Atendimento'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${atendimento.id != null ? 'Editar Atendimento' : 'Registrar Novo Atendimento'}">Atendimento</h1>
+                    <p class="page-subtitle">Suporte ao cliente, notas de NPS e tempo de atendimento.</p>
+                </div>
+                <div>
+                    <a th:href="@{/atendimentos}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-9">
+                    <div class="form-card">
+                        <form th:action="@{/atendimentos/salvar}" th:object="${atendimento}" method="post">
+                            <input type="hidden" th:field="*{id}">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="cliente">Cliente *</label>
+                                    <select class="form-select" id="cliente" th:field="*{cliente}" required>
+                                        <option value="">Selecione o cliente...</option>
+                                        <option th:each="cli : ${clientes}" th:value="${cli.id}" th:text="${cli.nome}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="foodtech">Foodtech Responsável *</label>
+                                    <select class="form-select" id="foodtech" th:field="*{foodtech}" required>
+                                        <option value="">Selecione a foodtech...</option>
+                                        <option th:each="f : ${foodtechs}" th:value="${f.id}" th:text="${f.nome}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="pedido">Pedido Relacionado (Opcional)</label>
+                                    <select class="form-select" id="pedido" th:field="*{pedido}">
+                                        <option value="">Nenhum pedido vinculado</option>
+                                        <option th:each="ped : ${pedidos}" th:value="${ped.id}" th:text="'Pedido #' + ${ped.id}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="assinatura">Assinatura Relacionada (Opcional)</label>
+                                    <select class="form-select" id="assinatura" th:field="*{assinatura}">
+                                        <option value="">Nenhuma assinatura vinculada</option>
+                                        <option th:each="ass : ${assinaturas}" th:value="${ass.id}" th:text="'Assinatura #' + ${ass.id}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="dataAtendimento">Data do Atendimento</label>
+                                    <input type="date" class="form-control" id="dataAtendimento" th:field="*{dataAtendimento}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="canalAtendimento">Canal de Atendimento</label>
+                                    <select class="form-select" id="canalAtendimento" th:field="*{canalAtendimento}">
+                                        <option value="Chat">Chat Online</option>
+                                        <option value="WhatsApp">WhatsApp</option>
+                                        <option value="E-mail">E-mail</option>
+                                        <option value="Telefone">Telefone</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="tempoAtendimentoMin">Tempo Duração (min)</label>
+                                    <input type="number" step="0.1" class="form-control" id="tempoAtendimentoMin" th:field="*{tempoAtendimentoMin}" placeholder="Ex: 4.5">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label" for="assunto">Assunto / Descrição *</label>
+                                    <input type="text" class="form-control" id="assunto" th:field="*{assunto}" required placeholder="Ex: Dúvida sobre cupom ou atraso de entrega">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label" for="notaNps">Nota NPS (0 a 10)</label>
+                                    <input type="number" min="0" max="10" class="form-control" id="notaNps" th:field="*{notaNps}" placeholder="0 a 10">
+                                    <small class="text-muted">0–6: Detrator | 7–8: Neutro | 9–10: Promotor (calculado automaticamente)</small>
+                                </div>
+                                <div class="col-md-6 d-flex align-items-center">
+                                    <div class="form-check form-switch mt-3">
+                                        <input class="form-check-input" type="checkbox" id="resolvidoPrimeiroContato" th:field="*{resolvidoPrimeiroContato}">
+                                        <label class="form-check-label fw-semibold" for="resolvidoPrimeiroContato">Resolvido no Primeiro Contato</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/atendimentos}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Atendimento
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

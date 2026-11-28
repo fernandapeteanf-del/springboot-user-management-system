@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Assinaturas')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-star text-warning me-2"></i>Assinaturas Contratadas</h1>
+                    <p class="page-subtitle">Contratos recorrentes de clientes em clubes de benefícios das foodtechs.</p>
+                </div>
+                <div>
+                    <a th:href="@{/assinaturas/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Nova Assinatura
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Cliente</th>
+                                <th>Foodtech</th>
+                                <th>Plano</th>
+                                <th>Data Início</th>
+                                <th>Valor Mensal</th>
+                                <th>Meses</th>
+                                <th>Status</th>
+                                <th>Score Renovação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="a : ${assinaturas}">
+                                <td class="fw-bold" th:text="'#' + ${a.id}">#1</td>
+                                <td class="fw-semibold text-primary" th:text="${a.cliente != null ? a.cliente.nome : 'N/A'}">Cliente</td>
+                                <td th:text="${a.foodtech != null ? a.foodtech.nome : 'N/A'}">iFood</td>
+                                <td th:text="${a.planoAssinatura != null ? a.planoAssinatura.nome : 'N/A'}">Plano</td>
+                                <td th:text="${a.dataAssinatura != null ? #temporals.format(a.dataAssinatura, 'dd/MM/yyyy') : '-'}">Data</td>
+                                <td class="fw-bold text-success" th:text="'R$ ' + ${a.valorAssinatura}">R$ 19,90</td>
+                                <td th:text="${a.mesesRelacionamento} + ' meses'">5 meses</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${a.statusAssinatura == 'Ativa' ? 'active' : (a.statusAssinatura == 'Cancelada' ? 'cancelado' : 'pendente')}"
+                                          th:text="${a.statusAssinatura}">Ativa</span>
+                                </td>
+                                <td th:text="${a.scoreRenovacao}">0.920</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/assinaturas/editar/' + ${a.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/assinaturas/excluir/' + ${a.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir esta assinatura?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(assinaturas)}">
+                                <td colspan="10" class="text-center text-muted py-4">Nenhuma assinatura cadastrada.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

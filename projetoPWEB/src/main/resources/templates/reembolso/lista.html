@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Reembolsos')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-arrow-counterclockwise text-danger me-2"></i>Reembolsos</h1>
+                    <p class="page-subtitle">Devoluções totais ou parciais de pagamentos aprovados.</p>
+                </div>
+                <div>
+                    <a th:href="@{/reembolsos/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Solicitar Reembolso
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Pagamento Origem</th>
+                                <th>Valor Reembolsado</th>
+                                <th>Status</th>
+                                <th>Data Solicitação</th>
+                                <th>Data Conclusão</th>
+                                <th>Motivo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${reembolsos}">
+                                <td class="fw-bold" th:text="'#' + ${r.id}">#1</td>
+                                <td>
+                                    <span th:if="${r.pagamento != null}" class="fw-semibold text-primary" th:text="'Pagamento #' + ${r.pagamento.id} + ' (' + ${r.pagamento.formaPagamento} + ')'">#1</span>
+                                    <span th:if="${r.pagamento == null}">-</span>
+                                </td>
+                                <td class="fw-bold text-danger" th:text="'R$ ' + ${r.valor}">R$ 0,00</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${r.statusReembolso == 'Concluído' ? 'active' : (r.statusReembolso == 'Rejeitado' ? 'cancelado' : 'pendente')}"
+                                          th:text="${r.statusReembolso}">Solicitado</span>
+                                </td>
+                                <td th:text="${r.dataSolicitacao != null ? #temporals.format(r.dataSolicitacao, 'dd/MM/yyyy HH:mm') : '-'}">Data</td>
+                                <td th:text="${r.dataConclusao != null ? #temporals.format(r.dataConclusao, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                                <td th:text="${r.motivo}">Motivo</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/reembolsos/editar/' + ${r.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/reembolsos/excluir/' + ${r.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este reembolso?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(reembolsos)}">
+                                <td colspan="8" class="text-center text-muted py-4">Nenhum reembolso registrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

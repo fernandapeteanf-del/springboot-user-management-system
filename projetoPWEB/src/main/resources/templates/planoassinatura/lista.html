@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Planos de Assinatura')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-card-checklist text-primary me-2"></i>Planos de Assinatura</h1>
+                    <p class="page-subtitle">Modalidades de clubes e planos recorrentes oferecidos pelas foodtechs.</p>
+                </div>
+                <div>
+                    <a th:href="@{/planos-assinatura/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Plano
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Nome do Plano</th>
+                                <th>Foodtech</th>
+                                <th>Periodicidade</th>
+                                <th>Categoria</th>
+                                <th>Valor Base</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${planos}">
+                                <td class="fw-bold" th:text="'#' + ${p.id}">#1</td>
+                                <td class="fw-semibold text-primary" th:text="${p.nome}">Clube iFood</td>
+                                <td th:text="${p.foodtech != null ? p.foodtech.nome : 'N/A'}">iFood</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${p.periodicidade}">Mensal</span></td>
+                                <td th:text="${p.categoria}">Premium</td>
+                                <td class="fw-bold text-success" th:text="'R$ ' + ${p.valorBase}">R$ 19,90</td>
+                                <td>
+                                    <span class="badge-status" 
+                                          th:classappend="${p.ativo ? 'active' : 'cancelado'}"
+                                          th:text="${p.ativo ? 'Ativo' : 'Inativo'}">Ativo</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/planos-assinatura/editar/' + ${p.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/planos-assinatura/excluir/' + ${p.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este plano de assinatura?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(planos)}">
+                                <td colspan="8" class="text-center text-muted py-4">Nenhum plano de assinatura cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

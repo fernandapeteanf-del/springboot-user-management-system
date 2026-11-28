@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head('Produtos')}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title"><i class="bi bi-box-seam text-danger me-2"></i>Catálogo de Produtos</h1>
+                    <p class="page-subtitle">Pratos, bebidas e itens ofertados pelas empresas nas foodtechs.</p>
+                </div>
+                <div>
+                    <a th:href="@{/produtos/novo}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-circle me-1"></i> Novo Produto
+                    </a>
+                </div>
+            </div>
+
+            <div class="table-card p-3">
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle">
+                        <thead>
+                            <tr>
+                                <th>#ID</th>
+                                <th>Produto</th>
+                                <th>Categoria</th>
+                                <th>Empresa (Fornecedor)</th>
+                                <th>Foodtech (Plataforma)</th>
+                                <th>Preço</th>
+                                <th>Calorias</th>
+                                <th>Avaliação Média</th>
+                                <th>Vendas Mês</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${produtos}">
+                                <td class="fw-bold" th:text="'#' + ${p.id}">#1</td>
+                                <td class="fw-semibold text-primary" th:text="${p.nomeProduto}">Pizza Margherita</td>
+                                <td th:text="${p.categoriaProduto}">Pizzas</td>
+                                <td th:text="${p.empresa != null ? p.empresa.nome : 'N/A'}">Bella Napoli</td>
+                                <td th:text="${p.foodtech != null ? p.foodtech.nome : 'N/A'}">iFood</td>
+                                <td class="text-success fw-bold" th:text="'R$ ' + ${#numbers.formatDecimal(p.precoProduto, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
+                                <td th:text="${p.calorias != null ? p.calorias + ' kcal' : '-'}">850 kcal</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark" th:text="${p.avaliacaoMedia != null ? p.avaliacaoMedia + ' ★' : '-'}">4.8 ★</span>
+                                </td>
+                                <td th:text="${p.quantidadeVendidaMes}">340</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{'/produtos/editar/' + ${p.id}}" class="btn btn-outline-secondary" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/produtos/excluir/' + ${p.id}}" class="btn btn-outline-danger" title="Excluir"
+                                           data-confirm="Deseja excluir este produto?">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(produtos)}">
+                                <td colspan="10" class="text-center text-muted py-4">Nenhum produto cadastrado.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>

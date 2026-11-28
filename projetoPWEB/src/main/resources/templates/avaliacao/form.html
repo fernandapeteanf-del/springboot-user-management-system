@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head th:replace="~{layout/base :: head(${avaliacao.id != null ? 'Editar Avaliação' : 'Nova Avaliação'})}"></head>
+<body>
+    <nav th:replace="~{layout/base :: navbar}"></nav>
+    <div th:replace="~{layout/base :: alerts}"></div>
+
+    <main class="main-content">
+        <div class="container-fluid px-4">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" th:text="${avaliacao.id != null ? 'Editar Avaliação' : 'Registrar Nova Avaliação'}">Avaliação</h1>
+                    <p class="page-subtitle">Nota de 1 a 5 e depoimento sobre a entrega e os itens.</p>
+                </div>
+                <div>
+                    <a th:href="@{/avaliacoes}" class="btn btn-secondary-custom">
+                        <i class="bi bi-arrow-left me-1"></i> Voltar
+                    </a>
+                </div>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="form-card">
+                        <form th:action="@{/avaliacoes/salvar}" th:object="${avaliacao}" method="post">
+                            <input type="hidden" th:field="*{id}">
+                            <input type="hidden" th:field="*{dataAvaliacao}">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="pedido">Pedido Avaliado *</label>
+                                    <select class="form-select" id="pedido" th:field="*{pedido}" required>
+                                        <option value="">Selecione o pedido...</option>
+                                        <option th:each="ped : ${pedidos}" th:value="${ped.id}" th:text="'Pedido #' + ${ped.id} + ' (' + (${ped.cliente != null ? ped.cliente.nome : ''}) + ')'"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="cliente">Cliente Responsável *</label>
+                                    <select class="form-select" id="cliente" th:field="*{cliente}" required>
+                                        <option value="">Selecione o cliente...</option>
+                                        <option th:each="cli : ${clientes}" th:value="${cli.id}" th:text="${cli.nome}"></option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label" for="nota">Nota (1 a 5 estrelas) *</label>
+                                    <select class="form-select" id="nota" th:field="*{nota}" required>
+                                        <option value="5">★★★★★ (5 Estrelas - Excelente)</option>
+                                        <option value="4">★★★★☆ (4 Estrelas - Muito Bom)</option>
+                                        <option value="3">★★★☆☆ (3 Estrelas - Regular)</option>
+                                        <option value="2">★★☆☆☆ (2 Estrelas - Ruim)</option>
+                                        <option value="1">★☆☆☆☆ (1 Estrela - Péssimo)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label" for="comentario">Comentário / Feedback</label>
+                                    <textarea class="form-control" id="comentario" th:field="*{comentario}" rows="3" placeholder="Conte como foi sua experiência com o pedido..."></textarea>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 d-flex justify-content-end gap-2">
+                                <a th:href="@{/avaliacoes}" class="btn btn-secondary-custom">Cancelar</a>
+                                <button type="submit" class="btn btn-primary-custom">
+                                    <i class="bi bi-check2-circle me-1"></i> Salvar Avaliação
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{layout/base :: footer}"></footer>
+    <script th:replace="~{layout/base :: scripts}"></script>
+</body>
+</html>
