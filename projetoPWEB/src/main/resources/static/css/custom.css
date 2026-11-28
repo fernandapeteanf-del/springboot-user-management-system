@@ -62,8 +62,10 @@ body {
 .navbar-custom .nav-link {
     color: #cbd5e1 !important;
     font-weight: 500;
+    font-size: 0.9rem;
+    white-space: nowrap;
     transition: all 0.2s ease-in-out;
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.45rem 0.6rem !important;
     border-radius: 6px;
 }
 

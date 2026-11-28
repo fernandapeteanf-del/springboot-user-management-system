@@ -16,12 +16,12 @@
 <body>
 
     <!-- Navbar Principal Integrada ao Spring Security -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top" th:fragment="navbar">
+    <nav class="navbar navbar-expand-xl navbar-dark navbar-custom sticky-top" th:fragment="navbar">
         <div class="container-fluid px-3 px-lg-4">
             <a class="navbar-brand" th:href="@{/dashboard}">
                 <i class="bi bi-egg-fried text-warning fs-4"></i>
                 <span>Foodtech PWEB</span>
-                <span class="badge-brand d-none d-sm-inline">Full Stack</span>
+                <span class="badge-brand d-none d-xxl-inline">Full Stack</span>
             </a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent"
                     aria-controls="navContent" aria-expanded="false" aria-label="Alternar navegação">
@@ -29,7 +29,7 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0" sec:authorize="isAuthenticated()">
+                <ul class="navbar-nav me-auto mb-2 mb-xl-0" sec:authorize="isAuthenticated()">
                     <!-- Dashboard dinâmico por perfil -->
                     <li class="nav-item">
                         <a class="nav-link" th:href="@{/dashboard}"
@@ -41,7 +41,7 @@
                     <!-- Menu Exclusivo ADMIN: Cadastros Base -->
                     <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-diagram-3 me-1"></i> Cadastros Base
+                            <i class="bi bi-diagram-3 me-1"></i> Cadastros
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
                             <li><a class="dropdown-item" th:href="@{/foodtechs}"><i class="bi bi-building me-2"></i>Foodtechs</a></li>
@@ -63,7 +63,7 @@
                     <!-- Menu Operacional: Pedidos & Cupons (ADMIN e USER) -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-cart3 me-1"></i> Pedidos &amp; Vendas
+                            <i class="bi bi-cart3 me-1"></i> Pedidos
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
                             <li><a class="dropdown-item" th:href="@{/pedidos}"><i class="bi bi-receipt me-2"></i>Pedidos</a></li>
@@ -80,7 +80,7 @@
                     <!-- Menu Exclusivo ADMIN: Financeiro & Entrega -->
                     <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-cash-coin me-1"></i> Financeiro &amp; Entrega
+                            <i class="bi bi-cash-coin me-1"></i> Financeiro
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark-custom">
                             <li><a class="dropdown-item" th:href="@{/pagamentos}"><i class="bi bi-credit-card me-2"></i>Pagamentos</a></li>
